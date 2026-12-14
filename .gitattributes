@@ -1,0 +1,7 @@
+# Store text files with LF in the repo; git picks the right ending on checkout
+* text=auto
+
+# Windows scripts must keep CRLF
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
