@@ -31,9 +31,20 @@ BATCH_SIZE = 16  # windows per pass through the model
 
 @dataclass(frozen=True)
 class Embeddings:
-    model: str
-    starts: list[float]  # seconds from the start of the song, one per window
-    vectors: np.ndarray  # float32, shape (windows, 512), each of length 1
+    """All of one song's CLAP embeddings: one row of 512 numbers per 10 s window.
+
+    An embedding is like a coordinate in a 512-dimensional "sound space": the numbers mean nothing on their own,
+    but windows that sound alike are close together. Similarity between two rows is their dot product
+    (rows have length 1, so it runs from -1 to 1).
+
+    starts and vectors are parallel: row i of vectors is the window starting at starts[i]. They are kept as one
+    grid (not a list of window objects) so every window can be compared at once (vectors @ other) and saved
+    as one block.
+    """
+
+    model: str  # which model made them; embeddings from different models can't be compared
+    starts: list[float]  # seconds from the start of the song, one per window (fixed windows, not musical sections)
+    vectors: np.ndarray  # float32, shape (windows, 512), each row of length 1
 
     @property
     def windows(self) -> int:

@@ -9,13 +9,15 @@ Run it on first setup and whenever new music is added to the folder.
 ## What it does
 
 - **Beats, downbeats and tempo** with [Beat This!](https://github.com/CPJKU/beat_this), so crossfades land on the beat.
-  Results are logged for now; saving them is the next step.
+- **CLAP embeddings** ([laion/clap-htsat-fused](https://huggingface.co/laion/clap-htsat-fused)): 512 numbers for every
+  10 s of a song, describing what it sounds like. The music engine compares them with music people rated for each
+  flight situation.
+
+Results are logged for now; saving them is the next step.
 
 ## Planned
 
 - **Energy levels** (loudness, intensity, brightness) with librosa and pyloudnorm.
-- **CLAP embeddings** ([laion/clap-htsat-fused](https://huggingface.co/laion/clap-htsat-fused)): a summary of what each
-  part of a song sounds like, giving another axis of control for song selection.
 - **Saving results and caching:** results are saved as each song finishes, and re-running only analyses new or
   changed songs.
 
@@ -28,7 +30,7 @@ The tool only stores measurements and values. How songs are scored for each situ
   ```powershell
   winget install astral-sh.uv
   ```
-- **First run:** downloads about 3 GB (PyTorch and the Beat This! model), so it takes a while. Later runs start
+- **First run:** downloads about 3.6 GB (PyTorch, the Beat This! and CLAP models), so it takes a while. Later runs start
   straight away.
 - **Note:** the analysis runs fastest on an NVIDIA graphics card, using CUDA. Without one (for example with an AMD or Intel GPU),
   it runs on the CPU, which is considerably slower. A recent NVIDIA driver is needed for the GPU (CUDA 13.2);
