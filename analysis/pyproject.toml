@@ -46,3 +46,6 @@ torchaudio = [{ index = "pytorch-cu128" }]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
+
+[tool.pytest.ini_options]
+markers = ["slow: loads a real model (seconds, may download it); skip with -m \"not slow\""]

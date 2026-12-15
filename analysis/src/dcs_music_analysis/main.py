@@ -16,9 +16,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Analyse the songs in a music folder: beats, energy and more.",
     )
     parser.add_argument("folder", type=Path, help="the music folder to analyse")
-    parser.add_argument(
-        "-v", "--verbose", action="store_true", help="show detailed logging"
-    )
+    parser.add_argument("-v", "--verbose", action="store_true", help="show detailed logging")
     args = parser.parse_args(argv)  # None means "use the real command line"
 
     logging.basicConfig(
@@ -49,9 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             failed += 1
 
     if failed != 0:
-        logger.warning(
-            "Done: %d of %d songs could not be analysed", failed, len(audio_files)
-        )
+        logger.warning("Done: %d of %d songs could not be analysed", failed, len(audio_files))
         return 2
     logger.info("Done: %d songs analysed", len(audio_files))
     return 0
