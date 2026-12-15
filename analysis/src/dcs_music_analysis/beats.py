@@ -42,13 +42,9 @@ class BeatTracker:
         logger.info("Loading Beat This! on %s", self.device)
         # "final0" is Beat This!'s standard model; dbn=False uses its own simple post-processing.
         # The model file is downloaded on first use and cached by PyTorch.
-        self._model = Audio2Beats(
-            checkpoint_path="final0", device=self.device, dbn=False
-        )
+        self._model = Audio2Beats(checkpoint_path="final0", device=self.device, dbn=False)
 
     def track(self, audio: Audio) -> Beats:
         # Beat This! mixes to mono and resamples to 22,050 Hz itself, so any sample rate works.
         beats, downbeats = self._model(audio.mono, audio.sample_rate)
-        return Beats(
-            beats=[float(b) for b in beats], downbeats=[float(d) for d in downbeats]
-        )
+        return Beats(beats=[float(b) for b in beats], downbeats=[float(d) for d in downbeats])
