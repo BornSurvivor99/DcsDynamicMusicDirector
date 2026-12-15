@@ -7,7 +7,10 @@ authors = [
     { name = "BornSurvivor", email = "25453022+BornSurvivor99@users.noreply.github.com" }
 ]
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "soundfile>=0.14.0",
+]
 
 [project.scripts]
 dcs-music-analyse = "dcs_music_analysis.main:main"
