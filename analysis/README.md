@@ -32,8 +32,12 @@ The tool only stores measurements and values. How songs are scored for each situ
 From this folder:
 
 ```powershell
-uv run dcs-music-analyse
+uv run dcs-music-analyse "<your music folder>"
 ```
+
+Add `-v` for detailed logging. Subfolders are included.
+
+Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the folder are skipped.
 
 ## Development
 
