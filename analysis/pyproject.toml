@@ -11,6 +11,7 @@ dependencies = [
     "beat-this>=1.1.0",
     "numpy>=2.5.5",
     "soundfile>=0.14.0",
+    "soxr>=1.2.0",
     "torch>=2.15.0",
     "torchaudio>=2.11.1",
     "transformers>=5.27",

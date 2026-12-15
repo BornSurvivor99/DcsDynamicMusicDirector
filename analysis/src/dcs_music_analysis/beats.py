@@ -6,10 +6,10 @@ import logging
 from dataclasses import dataclass
 
 import numpy as np
-import torch
 from beat_this.inference import Audio2Beats
 
 from dcs_music_analysis.audio import Audio
+from dcs_music_analysis.device import pick_device
 
 logger = logging.getLogger(__name__)
 
@@ -29,11 +29,6 @@ class Beats:
             return 0.0
         # Median, not mean, so one missed or extra beat doesn't skew the tempo.
         return 60.0 / float(np.median(np.diff(self.beats)))
-
-
-def pick_device() -> str:
-    """The NVIDIA GPU if PyTorch can use one (CUDA), otherwise the CPU."""
-    return "cuda" if torch.cuda.is_available() else "cpu"
 
 
 class BeatTracker:
