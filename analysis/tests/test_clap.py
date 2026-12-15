@@ -39,6 +39,7 @@ def test_one_512_number_embedding_per_window(embedder):
     result = embedder.embed(audio)
 
     assert result.model == MODEL
+    assert result.window_seconds == 10.0
     assert result.starts == [0.0, 10.0, 20.0]
     assert result.vectors.shape == (3, 512)
     assert result.vectors.dtype == np.float32

@@ -19,7 +19,7 @@ class FakeClapEmbedder:
     """Stands in for CLAP: one window of zeros."""
 
     def embed(self, audio):
-        return Embeddings(model="fake", starts=[0.0], vectors=np.zeros((1, 512), dtype=np.float32))
+        return Embeddings(model="fake", window_seconds=10.0, vectors=np.zeros((1, 512), dtype=np.float32))
 
 
 @pytest.fixture(autouse=True)
