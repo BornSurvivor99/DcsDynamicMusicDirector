@@ -39,6 +39,4 @@ def analyse_song(path: Path, beat_tracker: BeatTracker) -> SongAnalysis:
     )
 
     # Next steps, on the same decoded audio: energy curves, CLAP embeddings, then save this song's result.
-    return SongAnalysis(
-        path=path, duration=audio.duration, sample_rate=audio.sample_rate, beats=beats
-    )
+    return SongAnalysis(path=path, duration=audio.duration, sample_rate=audio.sample_rate, beats=beats)
