@@ -490,7 +490,10 @@ $RECYCLE.BIN/
 ## DcsDynamicMusicDirector: never commit
 ##
 
-# Music: audio licences vary, so no audio anywhere in the repo
+# Python virtual environments
+.venv/
+
+# Music:
 Music/
 *.mp3
 *.flac
@@ -501,7 +504,7 @@ Music/
 # App logs (also covered by [Ll]ogs/ above; listed here to make the intent clear)
 logs/
 
-# Recorded DCS flights. Test fixtures are committed on purpose, from a different folder
+# Recorded DCS flights.
 recordings/
 
 # Claude Code
