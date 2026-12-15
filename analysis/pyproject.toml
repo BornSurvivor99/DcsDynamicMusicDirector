@@ -8,8 +8,11 @@ authors = [
 ]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "beat-this>=1.1.0",
     "numpy>=2.5.5",
     "soundfile>=0.14.0",
+    "torch>=2.11.0",
+    "torchaudio>=2.11.0",
 ]
 
 [project.scripts]
@@ -32,3 +35,14 @@ line-length = 120
 # E/W: style, F: real mistakes (unused imports, undefined names), I: import order,
 # B: likely bugs, UP: modern Python syntax
 select = ["E", "W", "F", "I", "B", "UP"]
+
+# PyTorch's CUDA build comes from PyTorch's own index (it also runs on PCs without an NVIDIA GPU, on the CPU).
+# explicit = true: only the packages listed in [tool.uv.sources] come from there; everything else from PyPI.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+torchaudio = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
