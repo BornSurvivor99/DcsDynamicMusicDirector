@@ -1,7 +1,22 @@
+import pytest
 from audio_helpers import write_click_track
 
 from dcs_music_analysis.analyser import analyse_song as real_analyse_song
+from dcs_music_analysis.beats import Beats
 from dcs_music_analysis.main import main
+
+
+class FakeBeatTracker:
+    """Stands in for the real model, so these tests are fast and need no GPU."""
+
+    def track(self, audio):
+        return Beats(beats=[0.0, 0.5, 1.0, 1.5], downbeats=[0.0])
+
+
+@pytest.fixture(autouse=True)
+def fake_beat_tracker(monkeypatch):
+    # autouse: every test in this file gets the fake instead of loading Beat This!
+    monkeypatch.setattr("dcs_music_analysis.main.BeatTracker", FakeBeatTracker)
 
 
 def test_valid_folder_returns_0(tmp_path):
@@ -29,7 +44,7 @@ def test_every_song_found_is_analysed(tmp_path, monkeypatch):
     (tmp_path / "cover.jpg").touch()
     analysed = []
     # Swap the real analyse_song for one that just records what it was given
-    monkeypatch.setattr("dcs_music_analysis.main.analyse_song", analysed.append)
+    monkeypatch.setattr("dcs_music_analysis.main.analyse_song", lambda path, tracker: analysed.append(path))
 
     main([str(tmp_path)])
 
@@ -42,11 +57,20 @@ def test_a_broken_song_is_skipped_and_the_rest_still_run(tmp_path, monkeypatch):
     write_click_track(tmp_path / "c.flac")
     finished = []
 
-    def analyse_and_record(path):
-        real_analyse_song(path)  # raises for the broken song, so it is never recorded
+    def analyse_and_record(path, tracker):
+        real_analyse_song(path, tracker)  # raises for the broken song, so it is never recorded
         finished.append(path.name)
 
     monkeypatch.setattr("dcs_music_analysis.main.analyse_song", analyse_and_record)
 
     assert main([str(tmp_path)]) == 2  # 2 = finished, but some songs failed
     assert finished == ["a.wav", "c.flac"]
+
+
+def test_empty_folder_does_not_load_the_model(tmp_path, monkeypatch):
+    def fail_if_loaded():
+        raise AssertionError("the model should not load when there is nothing to analyse")
+
+    monkeypatch.setattr("dcs_music_analysis.main.BeatTracker", fail_if_loaded)
+
+    assert main([str(tmp_path)]) == 0

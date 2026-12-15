@@ -6,13 +6,18 @@ Run it on first setup and whenever new music is added to the folder.
 
 **Status:** In progress
 
-## Planned
+## What it does
 
 - **Beats, downbeats and tempo** with [Beat This!](https://github.com/CPJKU/beat_this), so crossfades land on the beat.
+  Results are logged for now; saving them is the next step.
+
+## Planned
+
 - **Energy levels** (loudness, intensity, brightness) with librosa and pyloudnorm.
 - **CLAP embeddings** ([laion/clap-htsat-fused](https://huggingface.co/laion/clap-htsat-fused)): a summary of what each
   part of a song sounds like, giving another axis of control for song selection.
-- **Caching:** re-running only analyses new or changed songs.
+- **Saving results and caching:** results are saved as each song finishes, and re-running only analyses new or
+  changed songs.
 
 The tool only stores measurements and values. How songs are scored for each situation is decided by the music engine.
 
@@ -23,7 +28,9 @@ The tool only stores measurements and values. How songs are scored for each situ
   ```powershell
   winget install astral-sh.uv
   ```
-- **Note:** the analysis runs fastest on an NVIDIA graphics card. Without one (for example with an AMD or Intel GPU),
+- **First run:** downloads about 3 GB (PyTorch and the Beat This! model), so it takes a while. Later runs start
+  straight away.
+- **Note:** the analysis runs fastest on an NVIDIA graphics card, using CUDA. Without one (for example with an AMD or Intel GPU),
   it runs on the CPU, which is considerably slower. If this becomes an issue, a workaround may be investigated;
   feel free to investigate it yourself.
 
@@ -41,5 +48,7 @@ Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the fol
 
 ## Development
 
-- **Music:** no test music is uploaded to git, because of potential licensing issues. This may affect the ability
-  to run some unit tests.
+- **Music:** no test music is uploaded to git, because of potential licensing issues. Tests generate their own audio
+  (click tracks) instead.
+- **Tests:** `uv run pytest`. Tests marked `slow` load the real Beat This! model; skip them with
+  `uv run pytest -m "not slow"`.
