@@ -6,13 +6,14 @@ readme = "README.md"
 authors = [
     { name = "BornSurvivor", email = "25453022+BornSurvivor99@users.noreply.github.com" }
 ]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "beat-this>=1.1.0",
     "numpy>=2.5.5",
     "soundfile>=0.14.0",
-    "torch>=2.11.0",
-    "torchaudio>=2.11.0",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+    "transformers>=5.27",
 ]
 
 [project.scripts]
@@ -38,13 +39,14 @@ select = ["E", "W", "F", "I", "B", "UP"]
 
 # PyTorch's CUDA build comes from PyTorch's own index (it also runs on PCs without an NVIDIA GPU, on the CPU).
 # explicit = true: only the packages listed in [tool.uv.sources] come from there; everything else from PyPI.
+# torchaudio (needed by Beat This!) comes from PyPI: it has no CUDA 13.2 build, and doesn't need one.
+# Python is capped at 3.14 because torchaudio has no 3.15 build.
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128" }]
-torchaudio = [{ index = "pytorch-cu128" }]
+torch = [{ index = "pytorch-cu132" }]
 
 [[tool.uv.index]]
-name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
 explicit = true
 
 [tool.pytest.ini_options]

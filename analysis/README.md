@@ -24,14 +24,15 @@ The tool only stores measurements and values. How songs are scored for each situ
 ## Requirements
 
 - Windows 10 or 11
-- [uv](https://docs.astral.sh/uv/), which installs the right Python (3.12) and the required packages for you:
+- [uv](https://docs.astral.sh/uv/), which installs the right Python (3.14) and the required packages for you:
   ```powershell
   winget install astral-sh.uv
   ```
 - **First run:** downloads about 3 GB (PyTorch and the Beat This! model), so it takes a while. Later runs start
   straight away.
 - **Note:** the analysis runs fastest on an NVIDIA graphics card, using CUDA. Without one (for example with an AMD or Intel GPU),
-  it runs on the CPU, which is considerably slower. If this becomes an issue, a workaround may be investigated;
+  it runs on the CPU, which is considerably slower. A recent NVIDIA driver is needed for the GPU (CUDA 13.2);
+  with an older one it falls back to the CPU. If this becomes an issue, a workaround may be investigated;
   feel free to investigate it yourself.
 
 ## Run it
