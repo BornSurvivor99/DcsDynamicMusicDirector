@@ -19,7 +19,8 @@ Results are logged for now; saving them is the next step.
 
 - **Energy levels** (loudness, intensity, brightness) with librosa and pyloudnorm.
 - **Saving results and caching:** results are saved as each song finishes, and re-running only analyses new or
-  changed songs.
+  changed songs. For now as a JSON file per song, in a `.dcs-music-analysis` folder inside the music folder. A database may
+  replace this later for very libraries.
 
 The tool only stores measurements and values. How songs are scored for each situation is decided by the music engine.
 
