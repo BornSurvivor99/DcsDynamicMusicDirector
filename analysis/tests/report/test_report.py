@@ -6,18 +6,9 @@ from dcs_music_analysis.analyser import SongAnalysis
 from dcs_music_analysis.beats import Beats
 from dcs_music_analysis.clap import MODEL, Embeddings
 from dcs_music_analysis.energy import Energy
-from dcs_music_analysis.report import (
-    GENRE_TEXT,
-    GENRES,
-    INSTRUMENT_TEXT,
-    INSTRUMENTS,
-    LISTED,
-    MOOD_TEXT,
-    MOODS,
-    build_report,
-    load_results,
-    main,
-)
+from dcs_music_analysis.report import build_report, main
+from dcs_music_analysis.report.sections import LISTED, load_results
+from dcs_music_analysis.report.words import GENRE_TEXT, GENRES, INSTRUMENT_TEXT, INSTRUMENTS, MOOD_TEXT, MOODS
 from dcs_music_analysis.store import RESULTS_FOLDER, ResultStore
 
 
