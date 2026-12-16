@@ -1,9 +1,7 @@
 """CLAP audio embeddings (https://huggingface.co/laion/clap-htsat-fused).
 
-CLAP turns each 10 s window of a song into 512 numbers: sections that sound alike get
-similar numbers, so songs and sections can be compared with example songs people rated for a situation.
-The embeddings are stored as they are; how they are scored is up to the engine.
-The model is loaded once, and then reused for every song.
+CLAP turns each 10 s window of a song into 512 numbers; windows that sound alike get similar numbers.
+The model is loaded once, then reused for every song.
 """
 
 import logging
@@ -21,7 +19,7 @@ from dcs_music_analysis.device import pick_device
 logger = logging.getLogger(__name__)
 
 # Embeddings from different models can't be compared, so the model name is kept with every result.
-# laion/larger_clap_music scored much worse than laion/clap-htsat-fused (results to be published later).
+# laion/larger_clap_music scored much worse in testing.
 MODEL = "laion/clap-htsat-fused"
 SAMPLE_RATE = 48_000  # what CLAP expects
 WINDOW_SECONDS = 10.0  # CLAP's own input length
@@ -31,19 +29,14 @@ BATCH_SIZE = 16  # windows per pass through the model
 
 @dataclass(frozen=True)
 class Embeddings:
-    """All of one song's CLAP embeddings: one row of 512 numbers per 10 s window.
+    """One song's CLAP embeddings: a row of 512 numbers per 10 s window.
 
-    An embedding is like a coordinate in a 512-dimensional "sound space": the numbers mean nothing on their own,
-    but windows that sound alike are close together. Similarity between two rows is their dot product
-    (rows have length 1, so it runs from -1 to 1).
-
-    Windows are a fixed grid from the start of the song (not musical sections), so only their length is stored:
-    row i of vectors is the window starting at i * window_seconds (see starts). The rows are kept as one grid
-    (not a list of window objects) so every window can be compared at once (vectors @ other) and saved as one block.
+    The numbers mean nothing on their own; windows that sound alike have a high dot product (-1 to 1).
+    Row i is the window starting at i * window_seconds.
     """
 
-    model: str  # which model made them; embeddings from different models can't be compared
-    window_seconds: float  # each window's length, and the step from one window to the next
+    model: str  # which model made them
+    window_seconds: float  # each window's length, and the step between windows
     vectors: np.ndarray  # float32, shape (windows, 512), each row of length 1
 
     @property
