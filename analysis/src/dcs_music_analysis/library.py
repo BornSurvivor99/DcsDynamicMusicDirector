@@ -7,7 +7,13 @@ SUPPORTED_FORMATS = (".mp3", ".wav", ".flac", ".ogg")
 
 
 def find_audio_files(folder: Path) -> list[Path]:
-    all_files = [file for file in folder.rglob("*") if file.is_file()]
+    """Every audio file in the folder and its subfolders. Folders starting with "." are left out: they are hidden
+    by default, and may hold the tool's saved results."""
+    all_files = [
+        file
+        for file in folder.rglob("*")
+        if file.is_file() and not any(part.startswith(".") for part in file.relative_to(folder).parts[:-1])
+    ]
 
     audio_files = [file for file in all_files if file.suffix.lower() in SUPPORTED_FORMATS]
 
