@@ -1,0 +1,119 @@
+import json
+
+import numpy as np
+
+from dcs_music_analysis.analyser import SongAnalysis
+from dcs_music_analysis.beats import Beats
+from dcs_music_analysis.clap import Embeddings
+from dcs_music_analysis.energy import Energy
+from dcs_music_analysis.report import build_report, load_results, main
+from dcs_music_analysis.store import RESULTS_FOLDER, ResultStore
+
+
+def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0):
+    """Saves a made-up result for a song, as the analysis would."""
+    song = folder / name
+    song.write_bytes(b"audio")
+    beat_gap = 60.0 / tempo
+    analysis = SongAnalysis(
+        path=song,
+        duration=duration,
+        sample_rate=44100,
+        beats=Beats(beats=[i * beat_gap for i in range(8)], downbeats=[0.0]),
+        embeddings=Embeddings(model="fake", window_seconds=10.0, vectors=np.ones((1, 512), dtype=np.float32)),
+        energy=Energy(
+            loudness=[song_loudness] * 3,
+            busyness=[2.0] * 3,
+            brightness=[1500.0] * 3,
+            bass_share=[0.2] * 3,
+            treble_share=[0.01] * 3,
+            song_loudness=song_loudness,
+            peak=-1.0,
+        ),
+    )
+    ResultStore(folder).save(analysis)
+
+
+def line_with(label, text):
+    return next(line for line in text.splitlines() if label in line)
+
+
+def test_a_short_library_shows_minutes_only(tmp_path):
+    save_song(tmp_path, "a.mp3", duration=600)
+
+    assert "1 songs, 10 min in total" in report(tmp_path)
+
+
+def report(folder):
+    results, outdated = load_results(folder)
+    return build_report(folder, results, outdated)
+
+
+def test_reads_every_saved_result(tmp_path):
+    save_song(tmp_path, "a.mp3")
+    save_song(tmp_path, "b.mp3")
+
+    results, outdated = load_results(tmp_path)
+
+    assert sorted(r["song"] for r in results) == ["a.mp3", "b.mp3"]
+    assert outdated == 0
+
+
+def test_results_from_an_older_format_are_counted_not_read(tmp_path):
+    save_song(tmp_path, "a.mp3")
+    save_song(tmp_path, "b.mp3")
+    old = next((tmp_path / RESULTS_FOLDER).glob("*.json"))
+    old.write_text(json.dumps(json.loads(old.read_text()) | {"version": 1}))
+
+    results, outdated = load_results(tmp_path)
+
+    assert len(results) == 1
+    assert outdated == 1
+    assert "1 songs have results from an older version" in report(tmp_path)
+
+
+def test_overview_counts_songs_and_total_time(tmp_path):
+    save_song(tmp_path, "short.mp3", duration=60)
+    save_song(tmp_path, "long.mp3", duration=3600)
+
+    text = report(tmp_path)
+
+    assert "2 songs, 1 h 1 min in total" in text
+    assert line_with("Shortest", text).split() == ["Shortest", "1:00", "short"]
+    assert line_with("Longest", text).split() == ["Longest", "60:00", "long"]
+
+
+def test_tempo_puts_songs_in_bands_and_lists_the_slowest_and_fastest(tmp_path):
+    save_song(tmp_path, "slow.mp3", tempo=70)
+    save_song(tmp_path, "mid.mp3", tempo=125)
+    save_song(tmp_path, "fast.mp3", tempo=170)
+
+    text = report(tmp_path)
+
+    assert line_with("Slowest", text).split() == ["Slowest", "70", "BPM", "slow"]
+    assert line_with("Fastest", text).split() == ["Fastest", "170", "BPM", "fast"]
+    assert line_with("120-139", text).endswith("  1")
+    assert line_with("100-119", text).endswith("  0")
+
+
+def test_loudness_lists_the_quietest_and_loudest(tmp_path):
+    save_song(tmp_path, "quiet.mp3", song_loudness=-22.0)
+    save_song(tmp_path, "loud.mp3", song_loudness=-7.0)
+
+    text = report(tmp_path)
+
+    assert line_with("Quietest", text).split() == ["Quietest", "-22.0", "LUFS", "quiet"]
+    assert line_with("Loudest", text).split() == ["Loudest", "-7.0", "LUFS", "loud"]
+    assert "15 dB louder than the quietest" in text
+
+
+def test_prints_the_report_and_returns_0(tmp_path, capsys):
+    save_song(tmp_path, "a.mp3")
+
+    assert main([str(tmp_path)]) == 0
+    assert "Library report" in capsys.readouterr().out
+
+
+def test_a_folder_without_results_returns_1(tmp_path, capsys):
+    assert main([str(tmp_path)]) == 1
+    assert "run dcs-music-analyse" in capsys.readouterr().err
