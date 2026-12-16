@@ -7,6 +7,7 @@ from pathlib import Path
 from dcs_music_analysis.audio import load_audio
 from dcs_music_analysis.beats import Beats, BeatTracker
 from dcs_music_analysis.clap import ClapEmbedder, Embeddings
+from dcs_music_analysis.energy import Energy, measure_energy
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +21,7 @@ class SongAnalysis:
     sample_rate: int
     beats: Beats
     embeddings: Embeddings
+    energy: Energy
 
 
 def analyse_song(path: Path, beat_tracker: BeatTracker, clap_embedder: ClapEmbedder) -> SongAnalysis:
@@ -43,7 +45,14 @@ def analyse_song(path: Path, beat_tracker: BeatTracker, clap_embedder: ClapEmbed
     embeddings = clap_embedder.embed(audio)
     logger.info("  %d CLAP windows embedded", embeddings.windows)
 
-    # Next step, on the same decoded audio: energy curves.
+    energy = measure_energy(audio)
+    logger.info("  %.1f LUFS, peak %.1f dBFS", energy.song_loudness, energy.peak)
+
     return SongAnalysis(
-        path=path, duration=audio.duration, sample_rate=audio.sample_rate, beats=beats, embeddings=embeddings
+        path=path,
+        duration=audio.duration,
+        sample_rate=audio.sample_rate,
+        beats=beats,
+        embeddings=embeddings,
+        energy=energy,
     )

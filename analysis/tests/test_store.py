@@ -49,6 +49,17 @@ def test_the_saved_result_holds_every_measure(tmp_path):
     assert saved["clap"]["model"] == "fake"
     assert saved["clap"]["window_seconds"] == 10.0
     assert saved["clap"]["windows"] == 3
+    assert saved["energy"] == {
+        "song_loudness": -14.0,
+        "peak": -1.0,
+        "step_seconds": 1.0,
+        "window_seconds": 3.0,
+        "loudness": [-20.0, -11.0],
+        "busyness": [2.0, 3.0],
+        "brightness": [1500, 2500],
+        "bass_share": [0.1234, 0.5],
+        "treble_share": [0.0002, 0.01],
+    }
     vectors = np.frombuffer(base64.b64decode(saved["clap"]["vectors"]), dtype="<f4").reshape(3, 512)
     assert np.array_equal(vectors, analysis.embeddings.vectors)  # exact, not rounded
 

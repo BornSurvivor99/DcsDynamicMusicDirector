@@ -12,6 +12,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from dcs_music_analysis.energy import STEP_SECONDS, WINDOW_SECONDS
+
 if TYPE_CHECKING:  # only for the type hint, so listing files doesn't load the models' libraries
     from dcs_music_analysis.analyser import SongAnalysis
 
@@ -19,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 RESULTS_FOLDER = ".dcs-music-analysis"
 # Bump when the saved results change (a new measure, a new model), so every song is analysed again.
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 FOLDER_README = """\
 Saved analysis from the analysis tool: one file per song in this music folder.
@@ -79,6 +81,7 @@ def file_details(song: Path) -> dict[str, int]:
 
 def to_json(analysis: SongAnalysis, song_name: str) -> dict[str, Any]:
     embeddings = analysis.embeddings
+    energy = analysis.energy
     return {
         "version": FORMAT_VERSION,
         "song": song_name,
@@ -99,5 +102,17 @@ def to_json(analysis: SongAnalysis, song_name: str) -> dict[str, Any]:
             "dimensions": int(embeddings.vectors.shape[1]),
             # All the windows' numbers as raw 32-bit floats
             "vectors": base64.b64encode(embeddings.vectors.astype("<f4").tobytes()).decode("ascii"),
+        },
+        "energy": {
+            "song_loudness": round(energy.song_loudness, 1),
+            "peak": round(energy.peak, 1),
+            "step_seconds": STEP_SECONDS,
+            "window_seconds": WINDOW_SECONDS,
+            "loudness": [round(v, 1) for v in energy.loudness],
+            "busyness": [round(v, 2) for v in energy.busyness],
+            "brightness": [round(v) for v in energy.brightness],
+            # 4 decimals: treble shares are small
+            "bass_share": [round(v, 4) for v in energy.bass_share],
+            "treble_share": [round(v, 4) for v in energy.treble_share],
         },
     }
