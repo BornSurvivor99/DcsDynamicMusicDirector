@@ -8,6 +8,7 @@ from dcs_music_analysis.audio import AudioLoadError
 from dcs_music_analysis.beats import BeatTracker
 from dcs_music_analysis.clap import ClapEmbedder
 from dcs_music_analysis.library import find_audio_files
+from dcs_music_analysis.store import ResultStore
 
 logger = logging.getLogger(__name__)
 
@@ -34,21 +35,34 @@ def main(argv: list[str] | None = None) -> int:
     audio_files = find_audio_files(args.folder)
     logger.info("Found %d audio files in %s", len(audio_files), args.folder)
 
-    if not audio_files:
+    # Songs already analysed, and unchanged since, are skipped.
+    store = ResultStore(args.folder)
+    to_analyse = [path for path in audio_files if not store.is_current(path)]
+    if len(to_analyse) < len(audio_files):
+        logger.info("%d songs already analysed and unchanged", len(audio_files) - len(to_analyse))
+
+    if not to_analyse:
         logger.info("Nothing to analyse")
         return 0
+
+    # Check the results can be saved before spending time on any song.
+    try:
+        store.prepare()
+    except OSError as error:
+        logger.error("Can't save results in the music folder (%s): %s", store.folder, error)
+        return 1
 
     # Load the models once, then reuse them for every song
     beat_tracker = BeatTracker()
     clap_embedder = ClapEmbedder()
 
-    # One song at a time, so a stop part-way will not require a full repass.
+    # One song at a time, each saved as soon as it is done, so a stop part-way loses at most the current song.
     # A song that fails is logged and skipped.
     failed = 0
-    for number, path in enumerate(audio_files, start=1):
-        logger.info("[%d/%d] %s", number, len(audio_files), path.name)
+    for number, path in enumerate(to_analyse, start=1):
+        logger.info("[%d/%d] %s", number, len(to_analyse), path.name)
         try:
-            analyse_song(path, beat_tracker, clap_embedder)
+            store.save(analyse_song(path, beat_tracker, clap_embedder))
         except AudioLoadError as error:
             logger.error("Skipped: %s", error)
             failed += 1
@@ -57,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             failed += 1
 
     if failed != 0:
-        logger.warning("Done: %d of %d songs could not be analysed", failed, len(audio_files))
+        logger.warning("Done: %d of %d songs could not be analysed", failed, len(to_analyse))
         return 2
-    logger.info("Done: %d songs analysed", len(audio_files))
+    logger.info("Done: %d songs analysed, results in %s", len(to_analyse), store.folder)
     return 0

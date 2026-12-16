@@ -43,7 +43,7 @@ def analyse_song(path: Path, beat_tracker: BeatTracker, clap_embedder: ClapEmbed
     embeddings = clap_embedder.embed(audio)
     logger.info("  %d CLAP windows embedded", embeddings.windows)
 
-    # Next steps, on the same decoded audio: energy curves, then save this song's result.
+    # Next step, on the same decoded audio: energy curves.
     return SongAnalysis(
         path=path, duration=audio.duration, sample_rate=audio.sample_rate, beats=beats, embeddings=embeddings
     )

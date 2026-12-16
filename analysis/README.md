@@ -13,14 +13,13 @@ Run it on first setup and whenever new music is added to the folder.
   10 s of a song, describing what it sounds like. The music engine compares them with music people rated for each
   flight situation.
 
-Results are logged for now; saving them is the next step.
+Each song's results are saved as soon as it is done (see [Results](#results)). Running the tool again only analyses
+new or changed songs, so it can be stopped and restarted at any time.
 
 ## Planned
 
 - **Energy levels** (loudness, intensity, brightness) with librosa and pyloudnorm.
-- **Saving results and caching:** results are saved as each song finishes, and re-running only analyses new or
-  changed songs. For now as a JSON file per song, in a `.dcs-music-analysis` folder inside the music folder. A database may
-  replace this later for very libraries.
+- **A database** may replace the JSON files later, for very large libraries.
 
 The tool only stores measurements and values. How songs are scored for each situation is decided by the music engine.
 
@@ -48,7 +47,46 @@ uv run dcs-music-analyse "<your music folder>"
 
 Add `-v` for detailed logging. Subfolders are included.
 
-Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the folder are skipped.
+Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the folder, and folders starting with `.`,
+are skipped.
+
+## Results
+
+Results are saved in a `.dcs-music-analysis` folder inside the music folder, so they move with the music. It holds
+one JSON file per song (named by a hash of the song's path in the folder) and is safe to delete: the next run
+analyses every song again. If the music folder is synced to the cloud (OneDrive, for example), these files are synced
+too: about 30-50 KB per song.
+
+A song is analysed again when its size or modification time changes, or when the tool's result format changes.
+
+The tool needs to be able to write to the music folder. If it can't, it stops with an error before analysing
+anything.
+
+Each file looks like this (shortened):
+
+```json
+{
+  "version": 1,
+  "song": "Rock/Thunderstruck.mp3",
+  "file": { "size": 7012345, "modified_ns": 1765900000000000000 },
+  "analysed_at": "2026-12-16T21:30:00+00:00",
+  "duration": 292.5,
+  "sample_rate": 44100,
+  "beats": { "tempo": 133.33, "beats": [0.42, 0.87, ...], "downbeats": [0.42, 2.22, ...] },
+  "clap": {
+    "model": "laion/clap-htsat-fused",
+    "window_seconds": 10.0,
+    "windows": 29,
+    "dimensions": 512,
+    "vectors": "AAB4PwAA..."
+  }
+}
+```
+
+- **Times** are in seconds from the start of the song, to the millisecond.
+- **`clap.vectors`**: every window's 512 numbers, as 32-bit little-endian floats, one window after another, encoded
+  in base64. Window `i` starts at `i * window_seconds`. In .NET:
+  `MemoryMarshal.Cast<byte, float>(Convert.FromBase64String(vectors))` gives `windows * dimensions` floats.
 
 ## Development
 

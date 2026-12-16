@@ -44,5 +44,13 @@ def test_returns_files_sorted(tmp_path):
     assert len(found) == 4
 
 
+def test_skips_hidden_folders_such_as_the_saved_results(tmp_path):
+    make_files(tmp_path, "song.mp3", ".dcs-music-analysis/stray.mp3", "albums/.hidden/old.mp3")
+
+    found = find_audio_files(tmp_path)
+
+    assert [p.name for p in found] == ["song.mp3"]
+
+
 def test_empty_folder_gives_empty_list(tmp_path):
     assert find_audio_files(tmp_path) == []

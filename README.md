@@ -43,6 +43,8 @@ This project started as a hacked-together proof of concept, built quickly with a
 
 This repository is the rebuild. I'm writing it myself, step by step, so that I fully understand every part of it. AI will be used in a reviewer capacity, as well as helping with any boilerplate code. The architecture and design choices are my own.
 
+The exception is the music analysis tool (`analysis/`), which is written in Python. I'm mostly a .NET and java developer, so I've had more help from AI there: The design decisions are still my own and all code has been reviewed by a human.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
