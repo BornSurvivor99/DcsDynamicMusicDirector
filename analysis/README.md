@@ -1,10 +1,10 @@
 # Music analysis
 
-The offline analysis tool for the DCS Dynamic Music Director. It reads a music folder and, for each song,
-analyses the beats, downbeats and energy changes through the song.
-Run it on first setup and whenever new music is added to the folder.
+The offline analysis tool for the DCS Dynamic Music Director. It reads a music folder and, for each song, measures
+its beats, how its energy changes and what it sounds like. Run it on first setup and whenever music is added to the
+folder.
 
-**Status:** In progress
+**Status:** V1
 
 ## What it does
 
@@ -18,10 +18,6 @@ Run it on first setup and whenever new music is added to the folder.
 
 Each song's results are saved as soon as it is done (see [Results](#results)). Running the tool again only analyses
 new or changed songs, so it can be stopped and restarted at any time.
-
-## Planned
-
-- **A database** may replace the JSON files later, for very large libraries.
 
 The tool only stores measurements and values. How songs are scored for each situation is decided by the music engine.
 
@@ -41,75 +37,64 @@ The tool only stores measurements and values. How songs are scored for each situ
 
 ## Run it
 
-From this folder:
+1. Install uv (see [Requirements](#requirements)), then open a new PowerShell window so it's on the path.
+2. Go to this folder (`analysis` in the repository):
+   ```powershell
+   cd "<repository folder>\analysis"
+   ```
+3. Run the tool on your music folder from PowerShell or the command line:
+   ```powershell
+   uv run dcs-music-analyse "<Your music path>"
+   ```
 
-```powershell
-uv run dcs-music-analyse "<your music folder>"
-```
+Subfolders are included. Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the folder, and
+folders starting with `.`, are skipped.
 
-Add `-v` for detailed logging. Subfolders are included.
+### What you'll see
 
-Supported file types: `.mp3`, `.wav`, `.flac` and `.ogg`. Other files in the folder, and folders starting with `.`,
-are skipped.
+The first run installs Python and the packages, and downloads the models (about 3.6 GB). Each song is then logged as
+it is analysed.
+
+`on cuda` means the NVIDIA graphics card is used; `on cpu` means it isn't.
+
+### Speed
+
+With a modern NVIDIA graphics card expect about 1-4 s per song. On the CPU it is
+considerably slower.
+
+### Running it again
+
+- **Run it again any time.** Songs already analysed and unchanged are skipped, only new or changed songs are analysed.
+- **Stop it any time** with `Ctrl+C`. Every finished song is already saved; the next run carries on from there.
+- **To analyse everything again,** delete the `.dcs-music-analysis` folder inside the music folder.
+- Add `-v` for detailed logging.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Finished: every song analysed |
+| 1 | Couldn't start: the music folder doesn't exist, or results can't be saved in it |
+| 2 | Finished, but some songs couldn't be analysed (each one is logged) |
 
 ## Results
 
 Unfamiliar terms (LUFS, dBFS, embeddings and so on) are explained in the [glossary](../docs/glossary.md).
 
-Results are saved in a `.dcs-music-analysis` folder inside the music folder, so they move with the music. It holds
-one JSON file per song (named by a hash of the song's path in the folder) and is safe to delete: the next run
-analyses every song again. If the music folder is synced to the cloud (OneDrive, for example), these files are synced
-too: about 30-50 KB per song.
+Results are saved in a `.dcs-music-analysis` folder inside the music folder. It holds one small file per song
+(about 30-50 KB).
 
-A song is analysed again when its size or modification time changes, or when the tool's result format changes.
+A song is analysed again when its size or modification time changes, or if the tool's result format changes.
 
-The tool needs to be able to write to the music folder. If it can't, it stops with an error before analysing
-anything.
+## Not in V1
 
-Each file looks like this (shortened):
-
-```json
-{
-  "version": 2,
-  "song": "Rock/Thunderstruck.mp3",
-  "file": { "size": 7012345, "modified_ns": 1765900000000000000 },
-  "analysed_at": "2026-12-16T21:30:00+00:00",
-  "duration": 292.5,
-  "sample_rate": 44100,
-  "beats": { "tempo": 133.33, "beats": [0.42, 0.87, ...], "downbeats": [0.42, 2.22, ...] },
-  "clap": {
-    "model": "laion/clap-htsat-fused",
-    "window_seconds": 10.0,
-    "windows": 29,
-    "dimensions": 512,
-    "vectors": "AAB4PwAA..."
-  },
-  "energy": {
-    "song_loudness": -8.4,
-    "peak": -0.2,
-    "step_seconds": 1.0,
-    "window_seconds": 3.0,
-    "loudness": [-31.2, -18.5, -9.7, ...],
-    "busyness": [0.33, 2.0, 3.67, ...],
-    "brightness": [812, 1950, 2610, ...],
-    "bass_share": [0.3121, 0.2845, 0.2512, ...],
-    "treble_share": [0.0012, 0.0143, 0.0388, ...]
-  }
-}
-```
-
-- **Times** are in seconds from the start of the song, to the millisecond.
-- **`clap.vectors`**: every window's 512 numbers, as 32-bit little-endian floats, one window after another, encoded
-  in base64. Window `i` starts at `i * window_seconds`. In .NET:
-  `MemoryMarshal.Cast<byte, float>(Convert.FromBase64String(vectors))` gives `windows * dimensions` floats.
-- **`energy`**: one value per second in each list; value `i` is measured over the 3 s around second `i`.
-  - `loudness`, `song_loudness`: LUFS. `peak`: dBFS. Anything quieter than -70 is stored as -70 (silence).
-  - `busyness`: onsets (notes and hits) per second. `brightness`: the spectral centroid in Hz.
-  - `bass_share`, `treble_share`: the share of the sound's power below 150 Hz and above 4 kHz, from 0 to 1.
+- **Removing results of deleted songs.** Results of songs removed from the folder are left behind in `.dcs-music-analysis`.
+- **An installer.** For now the tool runs with uv, as above.
+- **A database** may replace the JSON files later.
 
 ## Development
 
 - **Music:** no test music is uploaded to git, because of potential licensing issues. Tests generate their own audio
   (click tracks) instead.
-- **Tests:** `uv run pytest`. Tests marked `slow` load the real Beat This! model; skip them with
+- **Tests:** `uv run pytest`. Tests marked `slow` load the real models (Beat This! and CLAP); skip them with
   `uv run pytest -m "not slow"`.
