@@ -22,6 +22,17 @@ Audio and machine-learning terms used in this project, in plain words.
 - **Gating:** leaving out blocks that are silent (below -70 LUFS) or much quieter than the rest (10 LU below), when
   measuring a whole song.
 
+## Sound character
+
+- **Spectrum:** how much of the sound is at each frequency, from deep bass to high treble, at one moment.
+- **Onset:** the start of a note or hit. Busyness is onsets per second. Clear notes (piano, drums) give many;
+  a dense, sustained wall of sound (distorted guitars, pads) gives few.
+- **Spectral centroid (brightness):** the "centre of gravity" of the spectrum, in Hz. High for cymbals, distortion
+  and synth leads; low for bass-heavy or soft, muffled music.
+- **Band share:** the share of the sound's power in a frequency range: bass below 150 Hz (kick drums, bass guitar),
+  treble above 4 kHz (cymbals, hi-hats). Treble shares are small even in bright music, because most of the power
+  in music sits lower down.
+
 ## Rhythm
 
 - **Beat:** the regular pulse you would tap your foot to.

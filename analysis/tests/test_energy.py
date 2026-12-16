@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from audio_helpers import click_track
 
 from dcs_music_analysis.audio import Audio
 from dcs_music_analysis.energy import SILENCE, measure_energy, reading_count
@@ -82,3 +83,43 @@ def test_a_very_short_clip_does_not_fail():
 
     assert energy.readings == 1
     assert energy.loudness == [SILENCE]
+
+
+def test_every_measure_has_one_reading_per_second():
+    energy = measure_energy(audio(tone(seconds=7.5)))
+
+    for readings in (energy.busyness, energy.brightness, energy.bass_share, energy.treble_share):
+        assert len(readings) == energy.readings == 8
+
+
+def test_faster_clicks_are_busier():
+    slow = measure_energy(audio(click_track(bpm=120, seconds=10)))  # 2 clicks a second
+    fast = measure_energy(audio(click_track(bpm=240, seconds=10)))  # 4 clicks a second
+
+    assert slow.busyness[5] == pytest.approx(2.0, abs=0.5)
+    assert fast.busyness[5] == pytest.approx(4.0, abs=0.7)
+
+
+def test_a_higher_tone_is_brighter():
+    low = measure_energy(audio(tone(seconds=5, frequency=500)))
+    high = measure_energy(audio(tone(seconds=5, frequency=3000)))
+
+    assert low.brightness[2] == pytest.approx(500, rel=0.1)
+    assert high.brightness[2] == pytest.approx(3000, rel=0.1)
+
+
+def test_band_shares_follow_where_the_sound_is():
+    bass = measure_energy(audio(tone(seconds=5, frequency=60)))
+    middle = measure_energy(audio(tone(seconds=5, frequency=1000)))
+    treble = measure_energy(audio(tone(seconds=5, frequency=6000)))
+
+    assert bass.bass_share[2] > 0.95 and bass.treble_share[2] < 0.01
+    assert middle.bass_share[2] < 0.01 and middle.treble_share[2] < 0.01
+    assert treble.treble_share[2] > 0.95 and treble.bass_share[2] < 0.01
+
+
+def test_silence_has_no_busyness_brightness_or_bands():
+    energy = measure_energy(audio(np.zeros((5 * SAMPLE_RATE, 2), dtype=np.float32)))
+
+    for readings in (energy.busyness, energy.brightness, energy.bass_share, energy.treble_share):
+        assert readings == [0.0] * 5
