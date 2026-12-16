@@ -86,3 +86,10 @@ class ClapEmbedder:
         return Embeddings(
             model=MODEL, window_seconds=WINDOW_SECONDS, vectors=np.concatenate(vectors).astype(np.float32)
         )
+
+    def embed_text(self, texts: list[str]) -> np.ndarray:
+        """512 numbers for each text, comparable with the audio embeddings; each row of length 1."""
+        with torch.no_grad():
+            batch = self._processor(text=texts, return_tensors="pt", padding=True).to(self.device)
+            features = self._model.get_text_features(**batch).pooler_output
+            return torch.nn.functional.normalize(features, dim=-1).cpu().numpy().astype(np.float32)

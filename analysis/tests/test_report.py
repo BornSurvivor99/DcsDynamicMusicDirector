@@ -4,9 +4,20 @@ import numpy as np
 
 from dcs_music_analysis.analyser import SongAnalysis
 from dcs_music_analysis.beats import Beats
-from dcs_music_analysis.clap import Embeddings
+from dcs_music_analysis.clap import MODEL, Embeddings
 from dcs_music_analysis.energy import Energy
-from dcs_music_analysis.report import LISTED, build_report, load_results, main
+from dcs_music_analysis.report import (
+    GENRE_TEXT,
+    GENRES,
+    INSTRUMENT_TEXT,
+    INSTRUMENTS,
+    LISTED,
+    MOOD_TEXT,
+    MOODS,
+    build_report,
+    load_results,
+    main,
+)
 from dcs_music_analysis.store import RESULTS_FOLDER, ResultStore
 
 
@@ -195,10 +206,79 @@ def test_one_song_has_no_sound_alikes(tmp_path):
     assert "Needs at least 2 songs." in report(tmp_path)
 
 
+class FakeTextEmbedder:
+    """Gives "rock music", "music with piano" and so on their own direction, so a song can be made to match them."""
+
+    def embed_text(self, texts):
+        vectors = np.zeros((len(texts), 512), dtype=np.float32)
+        for row, text in enumerate(texts):
+            vectors[row, WORD_INDEX[text]] = 1.0
+        return vectors
+
+
+WORD_INDEX = {
+    **{GENRE_TEXT.format(g): i for i, g in enumerate(GENRES)},
+    **{INSTRUMENT_TEXT.format(w): 100 + i for i, w in enumerate(INSTRUMENTS)},
+    **{MOOD_TEXT.format(m): 200 + i for i, m in enumerate(MOODS)},
+}
+
+
+def sounding_like(genre, *instruments_then_mood):
+    """A made-up embedding matching a genre, up to two instruments and a mood."""
+    texts = [GENRE_TEXT.format(genre)] + [INSTRUMENT_TEXT.format(w) for w in instruments_then_mood[:2]]
+    if len(instruments_then_mood) > 2:
+        texts.append(MOOD_TEXT.format(instruments_then_mood[2]))
+    vector = np.zeros(512)
+    for text, weight in zip(texts, (1.0, 0.8, 0.6, 0.9), strict=False):
+        vector[WORD_INDEX[text]] = weight
+    return vector / np.linalg.norm(vector)
+
+
+def test_songs_are_described_in_words(tmp_path):
+    rock = sounding_like("rock", "electric guitar", "drums", "aggressive")
+    calm = sounding_like("ambient", "piano", "strings", "calm")
+    save_song(tmp_path, "loud.mp3", sound=rock)
+    save_song(tmp_path, "soft.mp3", sound=calm)
+    results, outdated = load_results(tmp_path)
+    for r in results:
+        r["clap"]["model"] = MODEL  # as if analysed with the real model
+
+    text = build_report(tmp_path, results, outdated, FakeTextEmbedder(), each=True)
+
+    assert line_with("Genres", text).split()[1:] == ["ambient", "50%,", "rock", "50%"]
+    loud, soft = line_with("    loud ", text), line_with("    soft ", text)
+    assert all(word in loud for word in ("rock ·", "electric guitar", "drums", "· aggressive"))
+    assert all(word in soft for word in ("ambient ·", "piano", "strings", "· calm"))
+
+
+def test_without_each_only_the_library_mix_is_shown(tmp_path):
+    save_song(tmp_path, "a.mp3", sound=sounding_like("jazz", "saxophone"))
+    results, outdated = load_results(tmp_path)
+    results[0]["clap"]["model"] = MODEL
+
+    text = build_report(tmp_path, results, outdated, FakeTextEmbedder())
+
+    assert "jazz 100%" in line_with("Genres", text)
+    assert "Each song" not in text
+
+
+def test_songs_from_another_model_are_not_described(tmp_path):
+    save_song(tmp_path, "a.mp3")  # saved with the "fake" model
+
+    text = report_with_words(tmp_path)
+
+    assert "1 songs left out: analysed with another model." in text
+
+
+def report_with_words(folder):
+    results, outdated = load_results(folder)
+    return build_report(folder, results, outdated, FakeTextEmbedder())
+
+
 def test_prints_the_report_and_returns_0(tmp_path, capsys):
     save_song(tmp_path, "a.mp3")
 
-    assert main([str(tmp_path)]) == 0
+    assert main([str(tmp_path), "--no-words"]) == 0
     assert "Library report" in capsys.readouterr().out
 
 
