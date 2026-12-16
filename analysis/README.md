@@ -86,6 +86,10 @@ Results are saved in a `.dcs-music-analysis` folder inside the music folder. It 
 
 A song is analysed again when its size or modification time changes, or if the tool's result format changes.
 
+## Library report
+
+Run `uv run dcs-music-report "<Your music path>"` for an overview of an analysed folder. This report was built entirely by AI, for my own sanity testing. See its [README](src/dcs_music_analysis/report/README.md).
+
 ## Not in V1
 
 - **Removing results of deleted songs.** Results of songs removed from the folder are left behind in `.dcs-music-analysis`.

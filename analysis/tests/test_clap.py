@@ -47,6 +47,15 @@ def test_one_512_number_embedding_per_window(embedder):
 
 
 @pytest.mark.slow
+def test_text_gets_512_numbers_of_length_1(embedder):
+    vectors = embedder.embed_text(["rock music", "calm piano music"])
+
+    assert vectors.shape == (2, 512)
+    assert vectors.dtype == np.float32
+    assert np.linalg.norm(vectors, axis=1) == pytest.approx(1.0, abs=1e-5)
+
+
+@pytest.mark.slow
 def test_the_same_audio_gives_the_same_embedding(embedder):
     audio = Audio(samples=click_track(seconds=10.0), sample_rate=44100)
 
