@@ -6,6 +6,7 @@ from pathlib import Path
 from dcs_music_analysis.analyser import analyse_song
 from dcs_music_analysis.audio import AudioLoadError
 from dcs_music_analysis.beats import BeatTracker
+from dcs_music_analysis.clap import ClapEmbedder
 from dcs_music_analysis.library import find_audio_files
 
 logger = logging.getLogger(__name__)
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="dcs-music-analyse",
-        description="Analyse the songs in a music folder: beats, energy and more.",
+        description="Analyse the songs in a music folder: beats, CLAP embeddings and more.",
     )
     parser.add_argument("folder", type=Path, help="the music folder to analyse")
     parser.add_argument("-v", "--verbose", action="store_true", help="show detailed logging")
@@ -39,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Load the models once, then reuse them for every song
     beat_tracker = BeatTracker()
+    clap_embedder = ClapEmbedder()
 
     # One song at a time, so a stop part-way will not require a full repass.
     # A song that fails is logged and skipped.
@@ -46,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     for number, path in enumerate(audio_files, start=1):
         logger.info("[%d/%d] %s", number, len(audio_files), path.name)
         try:
-            analyse_song(path, beat_tracker)
+            analyse_song(path, beat_tracker, clap_embedder)
         except AudioLoadError as error:
             logger.error("Skipped: %s", error)
             failed += 1
