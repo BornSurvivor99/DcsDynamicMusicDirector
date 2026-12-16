@@ -10,7 +10,7 @@ from dcs_music_analysis.report import LISTED, build_report, load_results, main
 from dcs_music_analysis.store import RESULTS_FOLDER, ResultStore
 
 
-def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0, loudness=None, busyness=2.0):
+def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0, loudness=None, busyness=2.0, sound=None):
     """Saves a made-up result for a song, as the analysis would."""
     song = folder / name
     song.write_bytes(b"audio")
@@ -20,7 +20,11 @@ def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0, lo
         duration=duration,
         sample_rate=44100,
         beats=Beats(beats=[i * beat_gap for i in range(8)], downbeats=[0.0]),
-        embeddings=Embeddings(model="fake", window_seconds=10.0, vectors=np.ones((1, 512), dtype=np.float32)),
+        embeddings=Embeddings(
+            model="fake",
+            window_seconds=10.0,
+            vectors=np.array([sound if sound is not None else np.ones(512)], np.float32),
+        ),
         energy=Energy(
             loudness=loudness or [song_loudness] * 3,
             busyness=[busyness] * len(loudness or [0] * 3),
@@ -64,6 +68,16 @@ def test_reads_every_saved_result(tmp_path):
 
     assert sorted(r["song"] for r in results) == ["a.mp3", "b.mp3"]
     assert outdated == 0
+
+
+def test_results_of_deleted_songs_are_left_out(tmp_path):
+    save_song(tmp_path, "kept.mp3")
+    save_song(tmp_path, "deleted.mp3")
+    (tmp_path / "deleted.mp3").unlink()
+
+    results, _ = load_results(tmp_path)
+
+    assert [r["song"] for r in results] == ["kept.mp3"]
 
 
 def test_results_from_an_older_format_are_counted_not_read(tmp_path):
@@ -136,6 +150,49 @@ def test_the_most_dynamic_song_is_listed_first(tmp_path):
 
     assert lines[0].split() == ["22", "dB", "swings"]
     assert lines[1].split()[-1] in ("steady", "silent-gaps")
+
+
+def sound(*weights):
+    """A made-up embedding: songs with similar weights sound alike."""
+    vector = np.zeros(512)
+    vector[: len(weights)] = weights
+    return vector / np.linalg.norm(vector)
+
+
+def test_the_same_song_twice_is_a_likely_duplicate(tmp_path):
+    save_song(tmp_path, "song.mp3", sound=sound(1, 0, 0), duration=200)
+    save_song(tmp_path, "song (copy).mp3", sound=sound(1, 0, 0), duration=200.5)
+    save_song(tmp_path, "other.mp3", sound=sound(0, 1, 0))
+
+    lines = text_after("  Likely duplicates", report(tmp_path))
+
+    assert {lines[0].split("alike")[-1].strip(), lines[1].split("and")[-1].strip()} == {"song", "song (copy)"}
+
+
+def test_alike_songs_of_different_lengths_are_not_duplicates(tmp_path):
+    save_song(tmp_path, "radio edit.mp3", sound=sound(1, 0, 0), duration=180)
+    save_song(tmp_path, "extended mix.mp3", sound=sound(1, 0, 0), duration=420)
+
+    text = report(tmp_path)
+
+    assert text_after("  Likely duplicates", text)[0].strip() == "None found."
+    assert text_after("  Most alike", text)[0].strip().startswith("100% alike")
+
+
+def test_the_most_unusual_song_is_listed_first(tmp_path):
+    save_song(tmp_path, "rock 1.mp3", sound=sound(1, 0.1, 0))
+    save_song(tmp_path, "rock 2.mp3", sound=sound(1, 0.2, 0))
+    save_song(tmp_path, "odd one out.mp3", sound=sound(0, 0, 1))
+
+    lines = text_after("  Most unusual", report(tmp_path))
+
+    assert lines[0].split()[-3:] == ["odd", "one", "out"]
+
+
+def test_one_song_has_no_sound_alikes(tmp_path):
+    save_song(tmp_path, "alone.mp3")
+
+    assert "Needs at least 2 songs." in report(tmp_path)
 
 
 def test_prints_the_report_and_returns_0(tmp_path, capsys):

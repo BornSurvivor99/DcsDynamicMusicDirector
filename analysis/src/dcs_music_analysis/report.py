@@ -4,6 +4,7 @@ Built entirely with AI, for the author's own interest.
 """
 
 import argparse
+import base64
 import json
 import sys
 from collections.abc import Callable
@@ -27,14 +28,21 @@ ENERGY_RANGES = {"loudness": (-40.0, -6.0), "busyness": (0.0, 8.0), "brightness"
 CALM_BELOW = 0.6
 INTENSE_FROM = 0.75
 
+# Songs this alike (CLAP), and this close in length, are probably the same recording twice.
+DUPLICATE_SIMILARITY = 0.98
+DUPLICATE_SECONDS = 2.0
+
 
 def load_results(folder: Path) -> tuple[list[dict[str, Any]], int]:
-    """The saved results in this format, and how many are from an older format."""
+    """The saved results in this format, and how many are from an older format.
+    Results of songs no longer in the folder are left out."""
     results, outdated = [], 0
     for path in sorted((folder / RESULTS_FOLDER).glob("*.json")):
         try:
             result = json.loads(path.read_text(encoding="utf-8"))
         except OSError, ValueError:
+            continue
+        if not (folder / result.get("song", "")).is_file():
             continue
         if result.get("version") == FORMAT_VERSION:
             results.append(result)
@@ -166,6 +174,54 @@ def most_dynamic(results: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+def song_vector(result: dict[str, Any]) -> np.ndarray:
+    """The song's average CLAP embedding, of length 1."""
+    clap = result["clap"]
+    windows = np.frombuffer(base64.b64decode(clap["vectors"]), dtype="<f4").reshape(clap["windows"], clap["dimensions"])
+    average = windows.mean(axis=0)
+    return average / np.linalg.norm(average)
+
+
+def sound_alikes(results: list[dict[str, Any]]) -> list[str]:
+    lines = ["Sound-alikes"]
+    if len(results) < 2:
+        return [*lines, "  Needs at least 2 songs."]
+
+    vectors = np.array([song_vector(r) for r in results])
+    similarity = vectors @ vectors.T
+    np.fill_diagonal(similarity, -1.0)
+    pairs = sorted(
+        ((similarity[i, j], i, j) for i in range(len(results)) for j in range(i + 1, len(results))), reverse=True
+    )
+
+    def is_duplicate(i: int, j: int) -> bool:
+        same_length = abs(results[i]["duration"] - results[j]["duration"]) <= DUPLICATE_SECONDS
+        return similarity[i, j] >= DUPLICATE_SIMILARITY and same_length
+
+    def pair_lines(listed: list[tuple[float, int, int]]) -> list[str]:
+        return [
+            line
+            for alike, i, j in listed
+            for line in (
+                f"    {alike * 100:>3.0f}% alike  {song_title(results[i])}",
+                f"           and  {song_title(results[j])}",
+            )
+        ]
+
+    duplicates = [p for p in pairs if is_duplicate(p[1], p[2])]
+    alike = [p for p in pairs if not is_duplicate(p[1], p[2])][:LISTED]
+    unusual = sorted(range(len(results)), key=lambda i: similarity[i].max())[:LISTED]
+    return [
+        *lines,
+        "  Likely duplicates (the same song twice?)",
+        *(pair_lines(duplicates) or ["    None found."]),
+        "  Most alike",
+        *pair_lines(alike),
+        "  Most unusual (least like any other song)",
+        *(f"    {similarity[i].max() * 100:>3.0f}% alike  {song_title(results[i])}" for i in unusual),
+    ]
+
+
 def build_report(folder: Path, results: list[dict[str, Any]], outdated: int) -> str:
     sections = [
         overview(results, outdated),
@@ -173,6 +229,7 @@ def build_report(folder: Path, results: list[dict[str, Any]], outdated: int) -> 
         loudness(results),
         calm_to_intense(results),
         most_dynamic(results),
+        sound_alikes(results),
     ]
     header = [f"Library report: {folder}", "(Built entirely with AI, for the author's own interest.)"]
     return "\n\n".join("\n".join(lines) for lines in [header, *sections]) + "\n"
