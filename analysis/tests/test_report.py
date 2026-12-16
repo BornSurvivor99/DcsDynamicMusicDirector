@@ -6,11 +6,11 @@ from dcs_music_analysis.analyser import SongAnalysis
 from dcs_music_analysis.beats import Beats
 from dcs_music_analysis.clap import Embeddings
 from dcs_music_analysis.energy import Energy
-from dcs_music_analysis.report import build_report, load_results, main
+from dcs_music_analysis.report import LISTED, build_report, load_results, main
 from dcs_music_analysis.store import RESULTS_FOLDER, ResultStore
 
 
-def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0):
+def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0, loudness=None, busyness=2.0):
     """Saves a made-up result for a song, as the analysis would."""
     song = folder / name
     song.write_bytes(b"audio")
@@ -22,11 +22,11 @@ def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0):
         beats=Beats(beats=[i * beat_gap for i in range(8)], downbeats=[0.0]),
         embeddings=Embeddings(model="fake", window_seconds=10.0, vectors=np.ones((1, 512), dtype=np.float32)),
         energy=Energy(
-            loudness=[song_loudness] * 3,
-            busyness=[2.0] * 3,
-            brightness=[1500.0] * 3,
-            bass_share=[0.2] * 3,
-            treble_share=[0.01] * 3,
+            loudness=loudness or [song_loudness] * 3,
+            busyness=[busyness] * len(loudness or [0] * 3),
+            brightness=[1500.0] * len(loudness or [0] * 3),
+            bass_share=[0.2] * len(loudness or [0] * 3),
+            treble_share=[0.01] * len(loudness or [0] * 3),
             song_loudness=song_loudness,
             peak=-1.0,
         ),
@@ -36,6 +36,13 @@ def save_song(folder, name, tempo=120.0, song_loudness=-10.0, duration=180.0):
 
 def line_with(label, text):
     return next(line for line in text.splitlines() if label in line)
+
+
+def text_after(heading, text):
+    """The lines of a section, below its heading."""
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(heading)) + 1
+    return [line for line in lines[start:] if line.strip()][:LISTED]
 
 
 def test_a_short_library_shows_minutes_only(tmp_path):
@@ -105,6 +112,30 @@ def test_loudness_lists_the_quietest_and_loudest(tmp_path):
     assert line_with("Quietest", text).split() == ["Quietest", "-22.0", "LUFS", "quiet"]
     assert line_with("Loudest", text).split() == ["Loudest", "-7.0", "LUFS", "loud"]
     assert "15 dB louder than the quietest" in text
+
+
+def test_songs_are_grouped_from_calm_to_intense(tmp_path):
+    save_song(tmp_path, "calm.mp3", song_loudness=-30.0, busyness=0.5)
+    save_song(tmp_path, "middle.mp3", song_loudness=-10.0, busyness=3.0)
+    save_song(tmp_path, "intense.mp3", song_loudness=-6.0, busyness=6.0)
+
+    text = report(tmp_path)
+
+    for group in ("calm", "middle", "intense"):
+        assert line_with(f" {group}  ", text).endswith("  1")
+    assert line_with("Calmest", text).split()[-1] == "calm"
+    assert line_with("Most intense", text).split()[-1] == "intense"
+
+
+def test_the_most_dynamic_song_is_listed_first(tmp_path):
+    save_song(tmp_path, "steady.mp3", loudness=[-10.0] * 10)
+    save_song(tmp_path, "swings.mp3", loudness=[-30.0] * 5 + [-8.0] * 5)
+    save_song(tmp_path, "silent-gaps.mp3", loudness=[-70.0] * 5 + [-10.0] * 5)  # silence doesn't count as quiet
+
+    lines = text_after("Most dynamic", report(tmp_path))
+
+    assert lines[0].split() == ["22", "dB", "swings"]
+    assert lines[1].split()[-1] in ("steady", "silent-gaps")
 
 
 def test_prints_the_report_and_returns_0(tmp_path, capsys):

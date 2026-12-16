@@ -10,12 +10,22 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
+from dcs_music_analysis.energy import SILENCE
 from dcs_music_analysis.store import FORMAT_VERSION, RESULTS_FOLDER
 
 TEMPO_BANDS = [(0, 80), (80, 100), (100, 120), (120, 140), (140, 160), (160, 1000)]
 BAR_WIDTH = 30
 NAME_WIDTH = 45
 LISTED = 3  # songs listed as examples in each section
+LABEL_WIDTH = 12
+
+# A rough single energy value for this report, 0 to 1: mostly loudness, then busyness and brightness.
+ENERGY_WEIGHTS = {"loudness": 0.6, "busyness": 0.25, "brightness": 0.15}
+ENERGY_RANGES = {"loudness": (-40.0, -6.0), "busyness": (0.0, 8.0), "brightness": (500.0, 4000.0)}
+CALM_BELOW = 0.6
+INTENSE_FROM = 0.75
 
 
 def load_results(folder: Path) -> tuple[list[dict[str, Any]], int]:
@@ -54,7 +64,10 @@ def bar(count: int, largest: int) -> str:
 
 def listing(label: str, songs: list[dict[str, Any]], value: Callable[[dict[str, Any]], str]) -> list[str]:
     """One song per line, its value first: the label on the first line only."""
-    return [f"  {label if i == 0 else '':<9} {value(song):>10}  {song_title(song)}" for i, song in enumerate(songs)]
+    return [
+        f"  {label if i == 0 else '':<{LABEL_WIDTH}} {value(song):>10}  {song_title(song)}"
+        for i, song in enumerate(songs)
+    ]
 
 
 def overview(results: list[dict[str, Any]], outdated: int) -> list[str]:
@@ -104,8 +117,63 @@ def loudness(results: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+def song_energy(result: dict[str, Any]) -> float:
+    """The song's typical energy: the median of its per-second values."""
+    per_second = sum(
+        weight * np.clip((np.asarray(result["energy"][measure]) - low) / (high - low), 0.0, 1.0)
+        for measure, weight in ENERGY_WEIGHTS.items()
+        for low, high in [ENERGY_RANGES[measure]]
+    )
+    return float(np.median(per_second))
+
+
+def calm_to_intense(results: list[dict[str, Any]]) -> list[str]:
+    energies = {r["song"]: song_energy(r) for r in results}
+    groups = [
+        ("calm", sum(e < CALM_BELOW for e in energies.values())),
+        ("middle", sum(CALM_BELOW <= e < INTENSE_FROM for e in energies.values())),
+        ("intense", sum(e >= INTENSE_FROM for e in energies.values())),
+    ]
+    largest = max(count for _, count in groups)
+    by_energy = sorted(results, key=lambda r: energies[r["song"]])
+
+    def score(r: dict[str, Any]) -> str:
+        return f"{energies[r['song']] * 100:.0f}/100"
+
+    return [
+        "Calm to intense (a rough guide)",
+        *(f"  {name:>10}  {bar(count, largest):<{BAR_WIDTH}}  {count}" for name, count in groups),
+        *listing("Calmest", by_energy[:LISTED], score),
+        *listing("Most intense", by_energy[::-1][:LISTED], score),
+    ]
+
+
+def loudness_range(result: dict[str, Any]) -> float:
+    """How far the song swings between its quiet and loud parts, in dB (silence left out)."""
+    sounding = [v for v in result["energy"]["loudness"] if v > SILENCE]
+    return float(np.percentile(sounding, 90) - np.percentile(sounding, 10)) if sounding else 0.0
+
+
+def most_dynamic(results: list[dict[str, Any]]) -> list[str]:
+    by_range = sorted(results, key=loudness_range, reverse=True)
+
+    def swing(r: dict[str, Any]) -> str:
+        return f"{loudness_range(r):.0f} dB"
+
+    return [
+        "Most dynamic (biggest swing between quiet and loud parts)",
+        *listing("", by_range[:LISTED], swing),
+    ]
+
+
 def build_report(folder: Path, results: list[dict[str, Any]], outdated: int) -> str:
-    sections = [overview(results, outdated), tempo(results), loudness(results)]
+    sections = [
+        overview(results, outdated),
+        tempo(results),
+        loudness(results),
+        calm_to_intense(results),
+        most_dynamic(results),
+    ]
     header = [f"Library report: {folder}", "(Built entirely with AI, for the author's own interest.)"]
     return "\n\n".join("\n".join(lines) for lines in [header, *sections]) + "\n"
 
