@@ -1,6 +1,6 @@
 """A readable overview of an analysed music folder, from its saved results.
 
-Built entirely with AI, for the author's own interest.
+Built entirely with AI, for the author's own sanity testing.
 """
 
 import argparse
@@ -38,7 +38,7 @@ def build_report(
     ]
     if embedder is not None:
         sections.append(sounds_like(results, embedder, each))
-    header = [f"Library report: {folder}", "(Built entirely with AI, for the author's own interest.)"]
+    header = [f"Library report: {folder}", "(Built entirely with AI, for the author's own sanity testing.)"]
     return "\n\n".join("\n".join(lines) for lines in [header, *sections]) + "\n"
 
 

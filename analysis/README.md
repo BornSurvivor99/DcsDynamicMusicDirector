@@ -88,7 +88,7 @@ A song is analysed again when its size or modification time changes, or if the t
 
 ## Library report
 
-Run `uv run dcs-music-report "<Your music path>"` for an overview of an analysed folder. This report was built entirely by AI, for my own sanity testing.
+Run `uv run dcs-music-report "<Your music path>"` for an overview of an analysed folder. This report was built entirely by AI, for my own sanity testing. See its [README](src/dcs_music_analysis/report/README.md).
 
 ## Not in V1
 
