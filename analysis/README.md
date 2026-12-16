@@ -52,6 +52,8 @@ are skipped.
 
 ## Results
 
+Unfamiliar terms (LUFS, dBFS, embeddings and so on) are explained in the [glossary](../docs/glossary.md).
+
 Results are saved in a `.dcs-music-analysis` folder inside the music folder, so they move with the music. It holds
 one JSON file per song (named by a hash of the song's path in the folder) and is safe to delete: the next run
 analyses every song again. If the music folder is synced to the cloud (OneDrive, for example), these files are synced
