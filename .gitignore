@@ -493,8 +493,9 @@ $RECYCLE.BIN/
 # Python virtual environments
 .venv/
 
-# Music:
+# Music, and the analysis results saved inside a music folder:
 Music/
+.dcs-music-analysis/
 *.mp3
 *.flac
 *.ogg
