@@ -1,0 +1,82 @@
+# Analysis results format
+
+For reference and develoment use. For running the tool, see the
+[analysis README](../analysis/README.md); for the terms used here, the [glossary](glossary.md).
+
+## Where they are
+
+```
+<music folder>/
+  .dcs-music-analysis/
+    3f2a9c0d1b4e5f60.json      one file per song
+    ...
+```
+
+- One JSON file per song, UTF-8. The file name is a hash of the song's path (this makes it hard to find a particular songs analysis and may be updated later on). `*.json`
+  and use its `song` field.
+- `song` is the path relative to the music folder: `Rock/Thunderstruck.mp3`.
+- Results of songs since deleted from the folder persist.
+
+## Version
+
+`version` is **2**. It should go up or change whenever the format changes or a measure or model changes, and the tool will then analyses every song again.
+
+## Example (shortened)
+
+```json
+{
+  "version": 2,
+  "song": "Rock/Thunderstruck.mp3",
+  "file": { "size": 7012345, "modified_ns": 1765900000000000000 },
+  "analysed_at": "2026-12-16T21:30:00+00:00",
+  "duration": 292.5,
+  "sample_rate": 44100,
+  "beats": { "tempo": 133.33, "beats": [0.42, 0.87, ...], "downbeats": [0.42, 2.22, ...] },
+  "clap": {
+    "model": "laion/clap-htsat-fused",
+    "window_seconds": 10.0,
+    "windows": 29,
+    "dimensions": 512,
+    "vectors": "AAB4PwAA..."
+  },
+  "energy": {
+    "song_loudness": -8.4,
+    "peak": -0.2,
+    "step_seconds": 1.0,
+    "window_seconds": 3.0,
+    "loudness": [-31.2, -18.5, -9.7, ...],
+    "busyness": [0.33, 2.0, 3.67, ...],
+    "brightness": [812, 1950, 2610, ...],
+    "bass_share": [0.3121, 0.2845, 0.2512, ...],
+    "treble_share": [0.0012, 0.0143, 0.0388, ...]
+  }
+}
+```
+
+## Fields
+
+| Field | Meaning |
+| --- | --- |
+| `file.size`, `file.modified_ns` | The song file's size (bytes) and modification time (epoch) when analysed |
+| `analysed_at` | When it was analysed (UTC, ISO 8601) |
+| `duration` | Length in seconds |
+| `sample_rate` | The file's sample rate (Hz) |
+| `beats.tempo` | Beats per minute: the median gap between beats |
+| `beats.beats`, `beats.downbeats` | Times of every beat and of the first beat of each bar, in seconds, to the millisecond |
+| `clap.model` | The model that made the embeddings. (diffrent models can't be compared) |
+| `clap.window_seconds` | Length of each window, and the step between them: window `x` starts at `x * window_seconds` |
+| `clap.windows`, `clap.dimensions` | How many windows, and numbers per window (512) |
+| `clap.vectors` | All windows numbers (see below) |
+| `energy.song_loudness` | Whole-song loudness, LUFS |
+| `energy.peak` | The loudest sample, dBFS |
+| `energy.step_seconds`, `energy.window_seconds` | One value per second; value are measured over the 3s around the value |
+| `energy.loudness` | Loudness per second, LUFS |
+| `energy.busyness` | Onsets (notes and hits) per second |
+| `energy.brightness` | Spectral centroid per second, Hz |
+| `energy.bass_share`, `energy.treble_share` | Share of the sound's power below 150 Hz and above 4 kHz per second, 0 to 1 |
+
+song loudness and peak never go below -70: anything quieter is stored as -70 (silence).
+
+## Reading the CLAP vectors
+
+`clap.vectors` is base64 of 32-bit little-endian floats: Each window's vector has length 1, so the similarity of two windows is their dot product (-1 to 1).
