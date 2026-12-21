@@ -7,24 +7,44 @@ namespace MusicEngine.Tests;
 /// <summary>Made-up songs and libraries for tests, based on the example result.</summary>
 public static class TestSongs
 {
+    public const string Model = "test-model";
+
     private static readonly AnalysisResult Example =
         JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!;
 
-    public static LibrarySong Song(string name)
+    /// <summary>A three-second song at a steady loudness, sounding like the given vector (one window).</summary>
+    public static LibrarySong Song(string name, double loudness = -20, float[]? sound = null, string model = Model)
     {
-        AnalysisResult analysis = Example with { Song = name };
-        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, []);
+        Energy energy = Example.Energy with
+        {
+            Loudness = [loudness, loudness, loudness],
+            Busyness = [2, 2, 2],
+            Brightness = [1500, 1500, 1500],
+        };
+        AnalysisResult analysis = Example with { Song = name, Energy = energy, Clap = Example.Clap with { Model = model } };
+        float[][] windows = sound == null ? [] : [sound];
+
+        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, windows);
+    }
+
+    public static MusicLibrary EmptyLibrary()
+    {
+        return Library(Array.Empty<LibrarySong>());
     }
 
     public static MusicLibrary Library(params string[] names)
     {
-        Dictionary<string, LibrarySong> songs = new Dictionary<string, LibrarySong>(StringComparer.OrdinalIgnoreCase);
-        foreach (string name in names)
+        return Library(names.Select(name => Song(name)).ToArray());
+    }
+
+    public static MusicLibrary Library(params LibrarySong[] songs)
+    {
+        Dictionary<string, LibrarySong> byPath = new Dictionary<string, LibrarySong>(StringComparer.OrdinalIgnoreCase);
+        foreach (LibrarySong song in songs)
         {
-            LibrarySong song = Song(name);
-            songs[song.FilePath] = song;
+            byPath[song.FilePath] = song;
         }
 
-        return new MusicLibrary(songs);
+        return new MusicLibrary(byPath);
     }
 }

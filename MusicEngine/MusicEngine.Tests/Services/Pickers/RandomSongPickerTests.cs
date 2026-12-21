@@ -35,7 +35,7 @@ public class RandomSongPickerTests
     [Fact]
     public void An_empty_library_gives_no_song()
     {
-        Assert.Null(new RandomSongPicker().Pick(TestSongs.Library(), MusicTarget.Any));
+        Assert.Null(new RandomSongPicker().Pick(TestSongs.EmptyLibrary(), MusicTarget.Any));
     }
 
     private static List<string> Picks(RandomSongPicker picker, MusicLibrary library)
