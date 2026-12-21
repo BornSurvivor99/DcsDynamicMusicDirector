@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using MusicEngine.Models;
 using MusicEngine.Services;
 
 if (args.Length != 1)
@@ -7,13 +8,60 @@ if (args.Length != 1)
     return 1;
 }
 
-using var logging = LoggerFactory.Create(builder => builder.AddSimpleConsole(options => options.SingleLine = true));
-var library = new MusicLibraryLoader(logging.CreateLogger<MusicLibraryLoader>()).Load(args[0]);
+using ILoggerFactory logging = LoggerFactory.Create(builder => builder.AddSimpleConsole(options => options.SingleLine = true));
+MusicLibrary library = new MusicLibraryLoader(logging.CreateLogger<MusicLibraryLoader>()).Load(args[0]);
+List<LibrarySong> songs = library.Songs.OrderBy(s => s.Analysis.Song, StringComparer.OrdinalIgnoreCase).ToList();
+using NAudioMusicPlayer player = new NAudioMusicPlayer(logging.CreateLogger<NAudioMusicPlayer>());
 
-foreach (var song in library.Songs.OrderBy(s => s.Analysis.Song).Take(5))
+const string help = "Commands: list | play <number> | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
+Console.WriteLine(help);
+
+while (Console.ReadLine() is { } line)
 {
-    var analysis = song.Analysis;
-    Console.WriteLine($"{analysis.Song}: {TimeSpan.FromSeconds(analysis.Duration):m\\:ss}, {analysis.Beats.Tempo:0} BPM, " +
-                      $"{analysis.Energy.SongLoudness} LUFS, {song.Windows.Length} CLAP windows");
+    string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    switch (words.FirstOrDefault()?.ToLowerInvariant())
+    {
+        case "list":
+            for (int i = 0; i < songs.Count; i++)
+                Console.WriteLine($"{i + 1,4}  {songs[i].Analysis.Song}");
+            break;
+        case "play" when words.Length == 2 && int.TryParse(words[1], out var number) && number >= 1 && number <= songs.Count:
+            player.Play(songs[number - 1]);
+            break;
+        case "pause":
+            player.Pause();
+            break;
+        case "resume":
+            player.Resume();
+            break;
+        case "stop":
+            player.Stop();
+            break;
+        case "vol" when words.Length == 2 && words[1] == "+":
+            player.VolumeUp();
+            Console.WriteLine($"Volume {player.Volume:P0}");
+            break;
+        case "vol" when words.Length == 2 && words[1] == "-":
+            player.VolumeDown();
+            Console.WriteLine($"Volume {player.Volume:P0}");
+            break;
+        case "vol" when words.Length == 2 && int.TryParse(words[1], out var percent):
+            player.SetVolume(percent / 100f);
+            Console.WriteLine($"Volume {player.Volume:P0}");
+            break;
+        case "status":
+            Console.WriteLine(Describe(player.NowPlaying, player.Volume));
+            break;
+        case "quit" or "exit":
+            return 0;
+        default:
+            Console.WriteLine(help);
+            break;
+    }
 }
 return 0;
+
+static string Describe(NowPlaying? now, float volume) => now is null
+    ? $"Nothing playing (volume {volume:P0})"
+    : $"{now.Song.Analysis.Song}: {now.Position:m\\:ss} of {now.Length:m\\:ss}, {now.Remaining:m\\:ss} left" +
+      $"{(now.IsPaused ? ", paused" : "")} (volume {volume:P0})";
