@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MusicEngine.Console/MusicEngine.Console.csproj" />
+  <Project Path="MusicEngine/MusicEngine.csproj" />
+</Solution>
