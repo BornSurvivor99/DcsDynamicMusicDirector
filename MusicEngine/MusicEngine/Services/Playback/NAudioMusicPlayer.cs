@@ -10,17 +10,8 @@ namespace MusicEngine.Services.Playback;
 
 /// <summary>
 /// Plays one song at a time through the default audio device, using NAudio.
-///
-/// Flow per song:
-/// 1. MediaFoundationReader decodes the music file (mp3, wav, flac)
-/// 2. VolumeSampleProvider applies the player's volume
-/// 3. WasapiPlayer sends the sound to the audio device
-/// 4. When the song ends, the output is closed and OnSongFinished is raised
-///
-/// Threading: NAudio plays on its own thread and reports the end of a song from that thread,
-/// so the current song's fields are only read or changed inside _lock.
-/// Never close the output while holding _lock: closing waits for the audio thread, which may be
-/// waiting for the lock itself (a deadlock).
+/// NAudio plays on its own thread, so the current song's fields only change inside _lock,
+/// and the output is never closed while holding it (that deadlocks).
 /// </summary>
 public class NAudioMusicPlayer : IMusicPlayer
 {

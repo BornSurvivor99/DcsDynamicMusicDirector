@@ -7,17 +7,7 @@ using MusicEngine.Models.Library;
 
 namespace MusicEngine.Services.Library;
 
-/// <summary>
-/// Reads results from the analysis files in the music folder.
-///
-/// Flow per result file:
-/// 1. Check its version: other versions are skipped
-/// 2. Read it into an AnalysisResult
-/// 3. Check the song file is still in the folder
-/// 4. Decode its CLAP numbers, one array per window
-///
-/// A file that fails any step is skipped and logged; the rest still load.
-/// </summary>
+/// <summary>Reads results from the analysis files in the music folder; files that can't be used are skipped and logged.</summary>
 public class MusicLibraryLoader : IMusicLibraryLoader
 {
     public const string ResultsFolder = ".dcs-music-analysis";

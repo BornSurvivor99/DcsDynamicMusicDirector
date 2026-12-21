@@ -7,17 +7,7 @@ using MusicEngine.Models.Profiles;
 
 namespace MusicEngine.Services.Profiles;
 
-/// <summary>
-/// Reads profile files from a folder and its subfolders.
-///
-/// Flow per file:
-/// 1. Its name is its path in the folder, without ".json" (e.g. "Flight/threat")
-/// 2. Check its format version: other versions are skipped
-/// 3. Read it into a ProfileFile
-/// 4. Check it and turn it into a Profile, decoding the example vectors
-///
-/// A file that fails any step is skipped and logged; the rest still load.
-/// </summary>
+/// <summary>Reads profile files from a folder and its subfolders; files that can't be used are skipped and logged.</summary>
 public class ProfileLoader : IProfileLoader
 {
     public const int SupportedFormat = 1;
