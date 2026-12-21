@@ -34,7 +34,7 @@ A profile describes what a kind of music sounds like, as examples:
 - An **energy range** (min, ideal, max) on the library's 0-1 scale, learned from how people placed the clips.
 - The **model** the embeddings came from: embeddings from different models can't be compared.
 
-Profiles are **data files** that live with the engine. The engine loads them and finds the songs closest to a
+Profiles are **data files** that live with the engine (format: [profiles](profiles.md)). The engine loads them and finds the songs closest to a
 profile's examples. They may be grouped per bridge, e.g. `Flight/threat` or `Car/motorway`.
 
 - **Generic profiles** will be built from listening tests, they should work with anyone's music, with mixed results. Nobody has to train anything.
