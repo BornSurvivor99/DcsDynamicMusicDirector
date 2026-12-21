@@ -4,11 +4,11 @@ How the music engine decides what to play.
 
 ## A generic engine
 
-The engine plays "music like this". It is driven by a **bridge** (DCS). The bridge decides what kind of music is
+The engine plays "music like this". It is driven by a **bridge**. The bridge decides what kind of music is
 wanted; the engine does the choosing, not repeating songs, transitions, fades and volume.
 
 ```
-Bridge (DCS, car, AI...)  ──  MusicTarget  ──▶  Music engine  ──▶  audio
+Bridge (sim, car, AI...)  ──  MusicTarget  ──▶  Music engine  ──▶  audio
                                                     ▲
                                     Profiles ───────┘   (data files)
 ```
@@ -17,10 +17,10 @@ Bridge (DCS, car, AI...)  ──  MusicTarget  ──▶  Music engine  ──�
 
 | Field | Example | Meaning |
 | --- | --- | --- |
-| **Energy** | min 0.7, ideal 0.85 (optional), max 0.9 | How intense: 0 is the calmest in the library, 1 the most intense |
-| **Profile** | `threat` | A named sound to aim for (see Profiles) |
+| **Profile** | `intense` | A named sound to aim for, with its usual energy (see Profiles) |
+| **Intensity** | 0.9 (optional) | How intense this moment is: 0 the calm end of the profile's energy range, 1 the intense end; left out, the profile's ideal |
 
-Bridges never need to know how songs are compared, so the way the
+Bridges never need to know how songs are compared or how loud they are, so the way the
 engine analyses music (CLAP) can change without touching any bridge.
 
 ## Profiles
@@ -31,10 +31,11 @@ A profile describes what a kind of music sounds like, as examples:
   embeddings (numbers).
 - **Songs or sections of songs** from the user's library ("these feel like threat"), with optional start and end times.
 - **Weights**: how much each example counts; a negative weight means "not like this".
+- An **energy range** (min, ideal, max) on the library's 0-1 scale, learned from how people placed the clips.
 - The **model** the embeddings came from: embeddings from different models can't be compared.
 
 Profiles are **data files** that live with the engine. The engine loads them and finds the songs closest to a
-profile's examples. They may be grouped per bridge, e.g. `DCS/threat` or `Car/motorway`.
+profile's examples. They may be grouped per bridge, e.g. `Flight/threat` or `Car/motorway`.
 
 - **Generic profiles** will be built from listening tests, they should work with anyone's music, with mixed results. Nobody has to train anything.
 - **Personal touches** sit on top, or extend a profile as another file: weights based on the user's own songs and feedback ("good choice" / "not for this") more tailored to the user.
