@@ -25,12 +25,18 @@ Then type a command:
 | `list` | Lists the songs, numbered |
 | `play <number>` | Plays that song |
 | `next` | Plays a song picked at random |
+| `profiles` | Lists the profiles (kinds of music) the engine knows |
 | `pause` / `resume` | Pauses and resumes |
 | `stop` | Stops playing |
 | `vol <0-100>` | Sets the volume |
 | `vol +` / `vol -` | Turns the volume up or down a step |
 | `status` | Shows the song, how far through it is, and the volume |
 | `quit` | Exits |
+
+## Profiles
+
+The engine comes with four generic profiles (kinds of music): mellow, brooding, upbeat and aggressive.
+They are in `MusicEngine/Profiles`; the format is described in [profiles](../docs/profiles.md).
 
 ## Development
 

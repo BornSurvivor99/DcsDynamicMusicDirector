@@ -1,8 +1,13 @@
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
-using MusicEngine.Services;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Playback;
+using MusicEngine.Models.Profiles;
+using MusicEngine.Models.Targets;
+using MusicEngine.Services.Library;
 using MusicEngine.Services.Pickers;
+using MusicEngine.Services.Playback;
+using MusicEngine.Services.Profiles;
 
 if (args.Length != 1)
 {
@@ -15,8 +20,9 @@ MusicLibrary library = new MusicLibraryLoader(logging.CreateLogger<MusicLibraryL
 List<LibrarySong> songs = library.Songs.OrderBy(s => s.Analysis.Song, StringComparer.OrdinalIgnoreCase).ToList();
 using NAudioMusicPlayer player = new NAudioMusicPlayer(logging.CreateLogger<NAudioMusicPlayer>());
 ISongPicker picker = new RandomSongPicker();
+ProfileLibrary profiles = new ProfileLoader(logging.CreateLogger<ProfileLoader>()).Load(Path.Combine(AppContext.BaseDirectory, "Profiles"));
 
-const string help = "Commands: list | play <number> | next | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
+const string help = "Commands: list | play <number> | next | profiles | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
 Console.WriteLine(help);
 
 while (Console.ReadLine() is { } line)
@@ -30,6 +36,13 @@ while (Console.ReadLine() is { } line)
             break;
         case "play" when words.Length == 2 && int.TryParse(words[1], out var number) && number >= 1 && number <= songs.Count:
             player.Play(songs[number - 1]);
+            break;
+        case "profiles":
+            foreach (Profile profile in profiles.Profiles.OrderBy(p => p.Name))
+            {
+                Console.WriteLine($"{profile.Name,-12} energy {profile.Energy.Min:0.00}-{profile.Energy.Max:0.00}, " +
+                                  $"{profile.Examples.Count} examples: {profile.Description}");
+            }
             break;
         case "next":
             LibrarySong? next = picker.Pick(library, MusicTarget.Any);

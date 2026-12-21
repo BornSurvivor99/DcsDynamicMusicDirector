@@ -32,9 +32,9 @@ Profiles/
   "dimensions": 512,
   "energy": { "min": 0.62, "ideal": 0.85, "max": 0.98 },
   "examples": [
-    { "source": "rated-clip", "weight": 0.9, "vector": "AAB4PwAA..." },
-    { "source": "song", "weight": 1.0, "song": "Rock/Thunderstruck.mp3", "from": 62.0, "to": 95.0 },
-    { "source": "song", "weight": -0.5, "song": "Ambient/Drift.mp3" }
+    { "weight": 0.9, "vector": "AAB4PwAA..." },
+    { "weight": 1.0, "song": "Rock/Thunderstruck.mp3", "from": 62.0, "to": 95.0 },
+    { "weight": -0.5, "song": "Ambient/Drift.mp3" }
   ]
 }
 ```
@@ -63,11 +63,6 @@ Each example is one of two kinds:
 | A **vector** | `vector` | An embedding, stored like the analysis results' CLAP vectors: base64 of 32-bit little-endian floats, length 1 |
 | A **song** | `song`, optional `from` and `to` | A song in the library (path relative to the music folder), or part of it in seconds; its own embedding is used |
 
-Every example also has:
-
-| Field | Meaning |
-| --- | --- |
-| `weight` | How much it counts, from -1 to 1. Negative means "not like this" |
-| `source` | Where it came from: `rated-clip` (listening tests), `song` (chosen by the user) or `feedback` |
+Every example also has a `weight`: how much it counts, from -1 to 1. Negative means "not like this".
 
 A song example that isn't in the library is skipped.

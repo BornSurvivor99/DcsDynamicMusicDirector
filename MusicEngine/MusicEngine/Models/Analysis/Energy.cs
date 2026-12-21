@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Analysis;
 
 /// <summary>How loud, busy and bright the song is per second.</summary>
 public sealed record Energy(

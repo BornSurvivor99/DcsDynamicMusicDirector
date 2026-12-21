@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Analysis;
 
 /// <summary>What the song sounds like</summary>
 public sealed record ClapEmbeddings(

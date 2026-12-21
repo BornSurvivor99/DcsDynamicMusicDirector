@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Analysis;
 
 public static class AnalysisJson
 {

@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Targets;
 
 /// <summary>The kind of music wanted: which profile it should sound like, and how intense this moment is.</summary>
 public sealed record MusicTarget

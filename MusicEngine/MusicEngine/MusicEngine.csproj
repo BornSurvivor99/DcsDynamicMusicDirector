@@ -12,4 +12,8 @@
     <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Profiles\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

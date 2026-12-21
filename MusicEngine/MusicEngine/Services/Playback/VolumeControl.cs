@@ -1,4 +1,4 @@
-namespace MusicEngine.Services;
+namespace MusicEngine.Services.Playback;
 
 /// <summary>A volume from 0 to 1, changed in steps.</summary>
 public class VolumeControl

@@ -1,7 +1,9 @@
 using System.Text.Json;
-using MusicEngine.Models;
+using MusicEngine.Models.Analysis;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Playback;
 
-namespace MusicEngine.Tests.Models;
+namespace MusicEngine.Tests.Models.Playback;
 
 public class NowPlayingTests
 {

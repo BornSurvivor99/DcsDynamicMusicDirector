@@ -2,9 +2,10 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
+using MusicEngine.Models.Analysis;
+using MusicEngine.Models.Library;
 
-namespace MusicEngine.Services;
+namespace MusicEngine.Services.Library;
 
 /// <summary>
 /// Reads results from the analysis files in the music folder.

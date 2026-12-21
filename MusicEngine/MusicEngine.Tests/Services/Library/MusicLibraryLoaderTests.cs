@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
-using MusicEngine.Models;
-using MusicEngine.Services;
+using MusicEngine.Models.Library;
+using MusicEngine.Services.Library;
 
-namespace MusicEngine.Tests.Services;
+namespace MusicEngine.Tests.Services.Library;
 
 public sealed class MusicLibraryLoaderTests : IDisposable
 {
