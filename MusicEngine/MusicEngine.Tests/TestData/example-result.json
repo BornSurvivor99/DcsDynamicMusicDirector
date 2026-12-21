@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "song": "Rock/example.mp3",
+  "file": { "size": 4282409, "modified_ns": 1797100593929745800 },
+  "analysed_at": "2026-12-16T14:08:21+00:00",
+  "duration": 12.5,
+  "sample_rate": 44100,
+  "beats": { "tempo": 120.0, "beats": [0.5, 1.0, 1.5, 2.0], "downbeats": [0.5, 2.5] },
+  "clap": {
+    "model": "laion/clap-htsat-fused",
+    "window_seconds": 10.0,
+    "windows": 2,
+    "dimensions": 2,
+    "vectors": "AACAPwAAAAAAAAAAAACAPw=="
+  },
+  "energy": {
+    "song_loudness": -8.4,
+    "peak": -0.2,
+    "step_seconds": 1.0,
+    "window_seconds": 3.0,
+    "loudness": [-31.2, -18.5, -9.7],
+    "busyness": [0.33, 2.0, 3.67],
+    "brightness": [812, 1950, 2610],
+    "bass_share": [0.3121, 0.2845, 0.2512],
+    "treble_share": [0.0012, 0.0143, 0.0388]
+  }
+}
