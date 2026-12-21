@@ -75,7 +75,7 @@ public sealed class ProfileLoaderTests : IDisposable
 
         ProfileExample clip = profile.Examples[0];
         Assert.Equal(0.8, clip.Weight);
-        Assert.Equal([1f, 0f], clip.Vector);
+        Assert.Equal([1f, 0f], clip.Vector!);
         Assert.Null(clip.Song);
 
         ProfileExample song = profile.Examples[1];
