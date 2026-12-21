@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
+using MusicEngine.Models;
 using MusicEngine.Services;
 
 namespace MusicEngine.Tests.Services;
@@ -7,23 +8,28 @@ namespace MusicEngine.Tests.Services;
 public sealed class MusicLibraryLoaderTests : IDisposable
 {
     private readonly string _music = Directory.CreateTempSubdirectory("music-").FullName;
-    private readonly MusicLibraryLoader _loader = new(NullLogger<MusicLibraryLoader>.Instance);
+    private readonly MusicLibraryLoader _loader = new MusicLibraryLoader(NullLogger<MusicLibraryLoader>.Instance);
 
-    public void Dispose() => Directory.Delete(_music, recursive: true);
+    public void Dispose()
+    {
+        Directory.Delete(_music, recursive: true);
+    }
 
     /// <summary>A song file, and a saved result for it based on the example result.</summary>
     private string AddSong(string song, Action<JsonObject>? change = null, bool keepFile = true, string? resultText = null)
     {
-        var filePath = Path.Combine(_music, song);
+        string filePath = Path.Combine(_music, song);
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
         if (keepFile)
+        {
             File.WriteAllBytes(filePath, []);
+        }
 
-        var result = JsonNode.Parse(File.ReadAllText("TestData/example-result.json"))!.AsObject();
+        JsonObject result = JsonNode.Parse(File.ReadAllText("TestData/example-result.json"))!.AsObject();
         result["song"] = song;
         change?.Invoke(result);
 
-        var resultsFolder = Directory.CreateDirectory(Path.Combine(_music, MusicLibraryLoader.ResultsFolder)).FullName;
+        string resultsFolder = Directory.CreateDirectory(Path.Combine(_music, MusicLibraryLoader.ResultsFolder)).FullName;
         File.WriteAllText(Path.Combine(resultsFolder, $"{Guid.NewGuid():N}.json"), resultText ?? result.ToJsonString());
         return filePath;
     }
@@ -31,10 +37,10 @@ public sealed class MusicLibraryLoaderTests : IDisposable
     [Fact]
     public void Every_analysed_song_is_loaded_by_its_full_path()
     {
-        var rock = AddSong("Rock/one.mp3");
-        var jazz = AddSong("Jazz/two.mp3");
+        string rock = AddSong("Rock/one.mp3");
+        string jazz = AddSong("Jazz/two.mp3");
 
-        var library = _loader.Load(_music);
+        MusicLibrary library = _loader.Load(_music);
 
         Assert.Equal(2, library.Count);
         Assert.Equal("Rock/one.mp3", library.Find(rock)!.Analysis.Song);
@@ -44,9 +50,9 @@ public sealed class MusicLibraryLoaderTests : IDisposable
     [Fact]
     public void Finding_a_song_ignores_case()
     {
-        var song = AddSong("Rock/one.mp3");
+        string song = AddSong("Rock/one.mp3");
 
-        var library = _loader.Load(_music);
+        MusicLibrary library = _loader.Load(_music);
 
         Assert.NotNull(library.Find(song.ToUpperInvariant()));
     }
@@ -54,9 +60,9 @@ public sealed class MusicLibraryLoaderTests : IDisposable
     [Fact]
     public void The_clap_numbers_are_decoded_one_array_per_window()
     {
-        var song = AddSong("Rock/one.mp3");
+        string song = AddSong("Rock/one.mp3");
 
-        var windows = _loader.Load(_music).Find(song)!.Windows;
+        float[][] windows = _loader.Load(_music).Find(song)!.Windows;
 
         Assert.Equal([[1f, 0f], [0f, 1f]], windows);
     }

@@ -7,7 +7,7 @@ public class VolumeControlTests
     [Fact]
     public void Steps_up_and_down_without_drifting()
     {
-        var volume = new VolumeControl(level: 0.1f, step: 0.1f);
+        VolumeControl volume = new VolumeControl(level: 0.1f, step: 0.1f);
 
         volume.Up();
         volume.Up();
@@ -28,7 +28,7 @@ public class VolumeControlTests
     [Fact]
     public void Stepping_stops_at_the_ends()
     {
-        var volume = new VolumeControl(level: 0.95f, step: 0.1f);
+        VolumeControl volume = new VolumeControl(level: 0.95f, step: 0.1f);
 
         Assert.Equal(1f, volume.Up());
         Assert.Equal(0f, new VolumeControl(level: 0.05f, step: 0.1f).Down());
