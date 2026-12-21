@@ -5,13 +5,15 @@ namespace MusicEngine.Tests.Models;
 
 public class AnalysisResultTests
 {
-    private static AnalysisResult ReadExample() =>
-        JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!;
+    private static AnalysisResult ReadExample()
+    {
+        return JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!;
+    }
 
     [Fact]
     public void An_example_result_file_is_read_into_every_field()
     {
-        var result = ReadExample();
+        AnalysisResult result = ReadExample();
 
         Assert.Equal(2, result.Version);
         Assert.Equal("Rock/example.mp3", result.Song);

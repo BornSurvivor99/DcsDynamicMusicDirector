@@ -5,7 +5,7 @@ namespace MusicEngine.Tests.Models;
 
 public class NowPlayingTests
 {
-    private static readonly LibrarySong Song = new(
+    private static readonly LibrarySong Song = new LibrarySong(
         "C:/Music/example.mp3",
         JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!,
         []);
@@ -13,7 +13,7 @@ public class NowPlayingTests
     [Fact]
     public void Remaining_is_the_length_minus_the_position()
     {
-        var now = new NowPlaying(Song, TimeSpan.FromSeconds(70), TimeSpan.FromSeconds(180), IsPaused: false);
+        NowPlaying now = new NowPlaying(Song, TimeSpan.FromSeconds(70), TimeSpan.FromSeconds(180), IsPaused: false);
 
         Assert.Equal(TimeSpan.FromSeconds(110), now.Remaining);
     }
@@ -21,7 +21,7 @@ public class NowPlayingTests
     [Fact]
     public void Remaining_is_never_negative()
     {
-        var now = new NowPlaying(Song, TimeSpan.FromSeconds(181), TimeSpan.FromSeconds(180), IsPaused: false);
+        NowPlaying now = new NowPlaying(Song, TimeSpan.FromSeconds(181), TimeSpan.FromSeconds(180), IsPaused: false);
 
         Assert.Equal(TimeSpan.Zero, now.Remaining);
     }
