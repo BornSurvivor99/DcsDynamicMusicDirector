@@ -1,4 +1,4 @@
-using MusicEngine.Models;
+using MusicEngine.Models.Library;
 
 namespace MusicEngine.Interfaces;
 

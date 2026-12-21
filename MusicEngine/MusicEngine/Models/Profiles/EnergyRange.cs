@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Profiles;
 
 /// <summary>A profile's usual energy, from 0 (the calmest in the library) to 1 (the most intense).</summary>
 public sealed record EnergyRange

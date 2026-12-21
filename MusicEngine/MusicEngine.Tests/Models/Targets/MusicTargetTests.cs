@@ -1,6 +1,6 @@
-using MusicEngine.Models;
+using MusicEngine.Models.Targets;
 
-namespace MusicEngine.Tests.Models;
+namespace MusicEngine.Tests.Models.Targets;
 
 public class MusicTargetTests
 {

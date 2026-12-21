@@ -1,6 +1,6 @@
-using MusicEngine.Models;
+using MusicEngine.Models.Profiles;
 
-namespace MusicEngine.Tests.Models;
+namespace MusicEngine.Tests.Models.Profiles;
 
 public class EnergyRangeTests
 {

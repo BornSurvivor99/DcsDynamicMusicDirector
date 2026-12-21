@@ -1,4 +1,6 @@
-namespace MusicEngine.Models;
+using MusicEngine.Models.Analysis;
+
+namespace MusicEngine.Models.Library;
 
 public sealed record LibrarySong(
     string FilePath, // full path to the music file

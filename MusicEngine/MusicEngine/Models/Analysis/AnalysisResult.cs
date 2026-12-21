@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Analysis;
 
 /// <summary>A song's analysis results.</summary>
 public sealed record AnalysisResult(

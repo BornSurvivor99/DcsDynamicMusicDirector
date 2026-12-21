@@ -1,5 +1,6 @@
 using System.Text.Json;
-using MusicEngine.Models;
+using MusicEngine.Models.Analysis;
+using MusicEngine.Models.Library;
 
 namespace MusicEngine.Tests;
 

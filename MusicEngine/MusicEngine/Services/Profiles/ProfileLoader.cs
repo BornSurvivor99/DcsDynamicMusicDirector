@@ -2,9 +2,10 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
+using MusicEngine.Models.Analysis;
+using MusicEngine.Models.Profiles;
 
-namespace MusicEngine.Services;
+namespace MusicEngine.Services.Profiles;
 
 /// <summary>
 /// Reads profile files from a folder and its subfolders.

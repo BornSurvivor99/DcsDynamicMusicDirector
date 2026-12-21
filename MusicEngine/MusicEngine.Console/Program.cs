@@ -1,8 +1,13 @@
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
-using MusicEngine.Services;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Playback;
+using MusicEngine.Models.Profiles;
+using MusicEngine.Models.Targets;
+using MusicEngine.Services.Library;
 using MusicEngine.Services.Pickers;
+using MusicEngine.Services.Playback;
+using MusicEngine.Services.Profiles;
 
 if (args.Length != 1)
 {

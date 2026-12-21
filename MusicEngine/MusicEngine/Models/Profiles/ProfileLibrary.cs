@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Profiles;
 
 /// <summary>Every loaded profile, by name.</summary>
 public class ProfileLibrary

@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Playback;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
-namespace MusicEngine.Services;
+namespace MusicEngine.Services.Playback;
 
 /// <summary>
 /// Plays one song at a time through the default audio device, using NAudio.

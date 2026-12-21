@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Profiles;
 
 /// <summary>A profile file, as saved (format version 1).</summary>
 public sealed record ProfileFile(

@@ -1,6 +1,6 @@
-using MusicEngine.Services;
+using MusicEngine.Services.Playback;
 
-namespace MusicEngine.Tests.Services;
+namespace MusicEngine.Tests.Services.Playback;
 
 public class VolumeControlTests
 {

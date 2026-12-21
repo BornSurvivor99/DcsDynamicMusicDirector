@@ -1,7 +1,7 @@
 using System.Text.Json;
-using MusicEngine.Models;
+using MusicEngine.Models.Analysis;
 
-namespace MusicEngine.Tests.Models;
+namespace MusicEngine.Tests.Models.Analysis;
 
 public class AnalysisResultTests
 {

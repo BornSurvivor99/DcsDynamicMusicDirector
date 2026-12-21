@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
-using MusicEngine.Models;
-using MusicEngine.Services;
+using MusicEngine.Models.Profiles;
+using MusicEngine.Services.Profiles;
 
-namespace MusicEngine.Tests.Services;
+namespace MusicEngine.Tests.Services.Profiles;
 
 public sealed class ProfileLoaderTests : IDisposable
 {

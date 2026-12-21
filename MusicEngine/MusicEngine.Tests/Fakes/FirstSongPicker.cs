@@ -1,5 +1,6 @@
 using MusicEngine.Interfaces;
-using MusicEngine.Models;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Targets;
 
 namespace MusicEngine.Tests.Fakes;
 

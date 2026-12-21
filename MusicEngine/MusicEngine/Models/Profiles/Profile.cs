@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Profiles;
 
 /// <summary>What a kind of music sounds like, and how intense it usually is.</summary>
 public sealed record Profile(

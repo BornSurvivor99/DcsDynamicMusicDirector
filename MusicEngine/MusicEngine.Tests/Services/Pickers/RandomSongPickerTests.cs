@@ -1,4 +1,5 @@
-using MusicEngine.Models;
+using MusicEngine.Models.Library;
+using MusicEngine.Models.Targets;
 using MusicEngine.Services.Pickers;
 
 namespace MusicEngine.Tests.Services.Pickers;

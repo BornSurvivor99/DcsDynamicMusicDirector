@@ -1,4 +1,4 @@
-namespace MusicEngine.Models;
+namespace MusicEngine.Models.Library;
 
 /// <summary>Every analysed song in a music folder, by the full path to its file.</summary>
 public class MusicLibrary
