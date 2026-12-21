@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
+using MusicEngine.Interfaces;
 using MusicEngine.Models;
 using MusicEngine.Services;
+using MusicEngine.Services.Pickers;
 
 if (args.Length != 1)
 {
@@ -12,8 +14,9 @@ using ILoggerFactory logging = LoggerFactory.Create(builder => builder.AddSimple
 MusicLibrary library = new MusicLibraryLoader(logging.CreateLogger<MusicLibraryLoader>()).Load(args[0]);
 List<LibrarySong> songs = library.Songs.OrderBy(s => s.Analysis.Song, StringComparer.OrdinalIgnoreCase).ToList();
 using NAudioMusicPlayer player = new NAudioMusicPlayer(logging.CreateLogger<NAudioMusicPlayer>());
+ISongPicker picker = new RandomSongPicker();
 
-const string help = "Commands: list | play <number> | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
+const string help = "Commands: list | play <number> | next | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
 Console.WriteLine(help);
 
 while (Console.ReadLine() is { } line)
@@ -27,6 +30,17 @@ while (Console.ReadLine() is { } line)
             break;
         case "play" when words.Length == 2 && int.TryParse(words[1], out var number) && number >= 1 && number <= songs.Count:
             player.Play(songs[number - 1]);
+            break;
+        case "next":
+            LibrarySong? next = picker.Pick(library, MusicTarget.Any);
+            if (next == null)
+            {
+                Console.WriteLine("No songs to pick from");
+            }
+            else
+            {
+                player.Play(next);
+            }
             break;
         case "pause":
             player.Pause();

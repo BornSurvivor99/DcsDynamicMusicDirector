@@ -1,6 +1,6 @@
 # Music engine
 
-The part of the DCS Dynamic Music Director that plays your music, using the results from the
+The part of this project that plays your music, using the results from the
 [analysis tool](../analysis/README.md).
 
 **Status:** In progress. For now it loads an analysed music folder and plays songs from a small console player.
@@ -24,6 +24,7 @@ Then type a command:
 | --- | --- |
 | `list` | Lists the songs, numbered |
 | `play <number>` | Plays that song |
+| `next` | Plays a song picked at random |
 | `pause` / `resume` | Pauses and resumes |
 | `stop` | Stops playing |
 | `vol <0-100>` | Sets the volume |
