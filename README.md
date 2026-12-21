@@ -23,6 +23,11 @@ flowchart LR
   UI["Desktop UI (planned)"] -.-> Core
 ```
 
+## Parts
+
+- [Music analysis](analysis/README.md): measures the beats, energy and sound of your music.
+- [Music engine](MusicEngine/README.md): plays your music. In progress.
+
 ## Principles
 
 - Intensity is the main control, so nothing in your folder is excluded outright. You can also provide a separate folder for each airframe, or choose one at the start, to limit and shape the music further.
