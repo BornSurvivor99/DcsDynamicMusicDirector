@@ -25,6 +25,7 @@ Then type a command:
 | `list` | Lists the songs, numbered |
 | `play <number>` | Plays that song |
 | `next` | Plays a song picked at random |
+| `pick <profile> [intensity]` | Lists the best songs for a profile (intensity 0-1, optional) and plays one of them |
 | `profiles` | Lists the profiles (kinds of music) the engine knows |
 | `pause` / `resume` | Pauses and resumes |
 | `stop` | Stops playing |

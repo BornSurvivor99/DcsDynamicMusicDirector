@@ -1,10 +1,13 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using MusicEngine.Interfaces;
 using MusicEngine.Models.Library;
+using MusicEngine.Models.Matching;
 using MusicEngine.Models.Playback;
 using MusicEngine.Models.Profiles;
 using MusicEngine.Models.Targets;
 using MusicEngine.Services.Library;
+using MusicEngine.Services.Matching;
 using MusicEngine.Services.Pickers;
 using MusicEngine.Services.Playback;
 using MusicEngine.Services.Profiles;
@@ -21,8 +24,9 @@ List<LibrarySong> songs = library.Songs.OrderBy(s => s.Analysis.Song, StringComp
 using NAudioMusicPlayer player = new NAudioMusicPlayer(logging.CreateLogger<NAudioMusicPlayer>());
 ISongPicker picker = new RandomSongPicker();
 ProfileLibrary profiles = new ProfileLoader(logging.CreateLogger<ProfileLoader>()).Load(Path.Combine(AppContext.BaseDirectory, "Profiles"));
+ProfileSongPicker profilePicker = new ProfileSongPicker(profiles, new AverageSoundMatcher(), logging.CreateLogger<ProfileSongPicker>());
 
-const string help = "Commands: list | play <number> | next | profiles | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
+const string help = "Commands: list | play <number> | next | pick <profile> [intensity 0-1] | profiles | pause | resume | stop | vol <0-100> | vol + | vol - | status | quit";
 Console.WriteLine(help);
 
 while (Console.ReadLine() is { } line)
@@ -42,6 +46,37 @@ while (Console.ReadLine() is { } line)
             {
                 Console.WriteLine($"{profile.Name,-12} energy {profile.Energy.Min:0.00}-{profile.Energy.Max:0.00}, " +
                                   $"{profile.Examples.Count} examples: {profile.Description}");
+            }
+            break;
+        case "pick" when words.Length is 2 or 3:
+            double? intensity = null;
+            if (words.Length == 3)
+            {
+                if (!double.TryParse(words[2], CultureInfo.InvariantCulture, out double parsed) || parsed < 0 || parsed > 1)
+                {
+                    Console.WriteLine("Intensity must be a number from 0 to 1");
+                    break;
+                }
+
+                intensity = parsed;
+            }
+
+            MusicTarget target = new MusicTarget(words[1], intensity);
+            IReadOnlyList<SongChoice> shortlist = profilePicker.Shortlist(library, target);
+            Console.WriteLine($"Choosing from {shortlist.Count} songs, best first:");
+            foreach (SongChoice choice in shortlist.Take(5))
+            {
+                Console.WriteLine($"  score {choice.Score,5:0.00}  sound {choice.Similarity,5:0.00}  energy {choice.Energy:0.00}  {choice.Song.Analysis.Song}");
+            }
+
+            LibrarySong? picked = profilePicker.Pick(library, target);
+            if (picked == null)
+            {
+                Console.WriteLine("No songs to pick from");
+            }
+            else
+            {
+                player.Play(picked);
             }
             break;
         case "next":
