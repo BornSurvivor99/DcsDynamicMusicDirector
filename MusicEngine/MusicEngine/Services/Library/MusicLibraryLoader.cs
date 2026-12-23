@@ -79,7 +79,13 @@ public class MusicLibraryLoader : IMusicLibraryLoader
 
         try
         {
-            return new LibrarySong(filePath, result, DecodeWindows(result.Clap), Energy: 0); // filled in by ToLibrary
+            return new LibrarySong
+            {
+                FilePath = filePath,
+                Analysis = result,
+                Windows = DecodeWindows(result.Clap),
+                Energy = 0, // filled in by ToLibrary
+            };
         }
         catch (FormatException e)
         {

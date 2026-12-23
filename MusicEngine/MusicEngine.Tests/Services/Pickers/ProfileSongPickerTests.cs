@@ -23,8 +23,14 @@ public class ProfileSongPickerTests
 
     private static ProfileLibrary Profiles(double min, double ideal, double max)
     {
-        Profile profile = new Profile("test", "Test music.", TestSongs.Model, new EnergyRange(min, ideal, max),
-            [new ProfileExample(1, North)]);
+        Profile profile = new Profile
+        {
+            Name = "test",
+            Description = "Test music.",
+            Model = TestSongs.Model,
+            Energy = new EnergyRange(min, ideal, max),
+            Examples = [new ProfileExample { Weight = 1, Vector = North }],
+        };
         return new ProfileLibrary(new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase) { ["test"] = profile });
     }
 
@@ -32,8 +38,14 @@ public class ProfileSongPickerTests
     private static ProfileSongPicker Picker(ProfileLibrary profiles, double scoreMargin = 0, int minimumChoices = 1,
         int minimumCandidates = 1, int seed = 1)
     {
-        return new ProfileSongPicker(profiles, new AverageSoundMatcher(), NullLogger<ProfileSongPicker>.Instance,
-            new ProfilePickerSettings(ScoreMargin: scoreMargin, MinimumChoices: minimumChoices, MinimumCandidates: minimumCandidates),
+        ProfilePickerSettings settings = new ProfilePickerSettings
+        {
+            ScoreMargin = scoreMargin,
+            MinimumChoices = minimumChoices,
+            MinimumCandidates = minimumCandidates,
+        };
+
+        return new ProfileSongPicker(profiles, new AverageSoundMatcher(), NullLogger<ProfileSongPicker>.Instance, settings,
             new Random(seed));
     }
 

@@ -23,7 +23,11 @@ public class AverageSoundMatcher : ISoundMatcher
             }
 
             float[] songSound = Embeddings.Average(song.Windows);
-            matches.Add(new SoundMatch(song, Embeddings.Similarity(songSound, profileSound)));
+            matches.Add(new SoundMatch
+            {
+                Song = song,
+                Similarity = Embeddings.Similarity(songSound, profileSound),
+            });
         }
 
         return matches;

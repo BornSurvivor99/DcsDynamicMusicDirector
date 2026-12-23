@@ -118,6 +118,14 @@ public sealed class ProfileLoaderTests : IDisposable
     }
 
     [Fact]
+    public void A_profile_with_a_field_missing_is_skipped()
+    {
+        AddProfile("bad", profile => profile["energy"]!.AsObject().Remove("ideal"));
+
+        Assert.Equal(0, _loader.Load(_profiles).Count);
+    }
+
+    [Fact]
     public void An_unreadable_file_is_skipped_and_the_rest_still_load()
     {
         AddProfile("fine");

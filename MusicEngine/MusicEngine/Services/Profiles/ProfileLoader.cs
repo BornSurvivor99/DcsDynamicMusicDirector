@@ -63,7 +63,14 @@ public class ProfileLoader : IProfileLoader
                 examples.Add(ToExample(example, saved.Dimensions));
             }
 
-            return new Profile(name, saved.Description, saved.Model, energy, examples);
+            return new Profile
+            {
+                Name = name,
+                Description = saved.Description,
+                Model = saved.Model,
+                Energy = energy,
+                Examples = examples,
+            };
         }
         catch (FormatException e)
         {
@@ -125,6 +132,6 @@ public class ProfileLoader : IProfileLoader
             throw new FormatException($"an example vector has {vector.Length} numbers, not {dimensions}");
         }
 
-        return new ProfileExample(example.Weight, vector);
+        return new ProfileExample { Weight = example.Weight, Vector = vector };
     }
 }

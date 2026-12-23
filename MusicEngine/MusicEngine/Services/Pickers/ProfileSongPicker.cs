@@ -66,7 +66,7 @@ public class ProfileSongPicker : ISongPicker
             // No profile to aim for: every song is equally good, in random order.
             return library.Songs
                 .OrderBy(_ => _random.Next())
-                .Select(song => new SongChoice(song, 0, 0))
+                .Select(song => new SongChoice { Song = song, Similarity = 0, Score = 0 })
                 .ToList();
         }
 
@@ -77,7 +77,12 @@ public class ProfileSongPicker : ISongPicker
         foreach (SoundMatch match in _matcher.Match(profile, candidates))
         {
             double score = match.Similarity - _settings.EnergyWeight * Math.Abs(match.Song.Energy - aim);
-            choices.Add(new SongChoice(match.Song, match.Similarity, score));
+            choices.Add(new SongChoice
+            {
+                Song = match.Song,
+                Similarity = match.Similarity,
+                Score = score,
+            });
         }
 
         return choices.OrderByDescending(choice => choice.Score).ToList();

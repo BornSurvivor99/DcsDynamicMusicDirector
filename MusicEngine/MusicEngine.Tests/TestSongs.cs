@@ -25,7 +25,13 @@ public static class TestSongs
         AnalysisResult analysis = Example with { Song = name, Energy = energy, Clap = Example.Clap with { Model = model } };
         float[][] windows = sound == null ? [] : [sound];
 
-        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, windows, Energy: 0);
+        return new LibrarySong
+        {
+            FilePath = Path.GetFullPath(Path.Combine("Music", name)),
+            Analysis = analysis,
+            Windows = windows,
+            Energy = 0, // filled in by Library
+        };
     }
 
     public static MusicLibrary EmptyLibrary()

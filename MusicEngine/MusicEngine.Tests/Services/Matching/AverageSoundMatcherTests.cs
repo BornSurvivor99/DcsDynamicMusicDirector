@@ -15,12 +15,19 @@ public class AverageSoundMatcherTests
 
     private static Profile ProfileOf(params ProfileExample[] examples)
     {
-        return new Profile("test", "Test music.", TestSongs.Model, new EnergyRange(0, 0.5, 1), examples);
+        return new Profile
+        {
+            Name = "test",
+            Description = "Test music.",
+            Model = TestSongs.Model,
+            Energy = new EnergyRange(0, 0.5, 1),
+            Examples = examples,
+        };
     }
 
     private static ProfileExample Vector(float[] vector, double weight = 1)
     {
-        return new ProfileExample(weight, vector);
+        return new ProfileExample { Weight = weight, Vector = vector };
     }
 
     private double SimilarityOf(Profile profile, LibrarySong song)

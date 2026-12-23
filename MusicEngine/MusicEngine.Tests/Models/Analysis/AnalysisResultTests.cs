@@ -17,7 +17,7 @@ public class AnalysisResultTests
 
         Assert.Equal(2, result.Version);
         Assert.Equal("Rock/example.mp3", result.Song);
-        Assert.Equal(new FileDetails(4282409, 1797100593929745800), result.File);
+        Assert.Equal(new FileDetails { Size = 4282409, ModifiedNs = 1797100593929745800 }, result.File);
         Assert.Equal(new DateTimeOffset(2026, 12, 16, 14, 8, 21, TimeSpan.Zero), result.AnalysedAt);
         Assert.Equal(12.5, result.Duration);
         Assert.Equal(44100, result.SampleRate);

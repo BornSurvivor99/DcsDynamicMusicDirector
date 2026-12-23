@@ -176,9 +176,14 @@ public class NAudioMusicPlayer : IMusicPlayer
             }
 
             TimeSpan position = TimeSpan.FromSeconds(_output.GetPosition() / (double)_output.OutputWaveFormat.AverageBytesPerSecond);
-            bool isPaused = _output.PlaybackState == PlaybackState.Paused;
 
-            return new NowPlaying(_currentSong, position, _reader.TotalTime, isPaused);
+            return new NowPlaying
+            {
+                Song = _currentSong,
+                Position = position,
+                Length = _reader.TotalTime,
+                IsPaused = _output.PlaybackState == PlaybackState.Paused,
+            };
         }
     }
 
