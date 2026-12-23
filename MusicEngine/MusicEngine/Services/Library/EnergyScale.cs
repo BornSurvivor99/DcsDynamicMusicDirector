@@ -1,5 +1,4 @@
 using MusicEngine.Models.Analysis;
-using MusicEngine.Models.Library;
 
 namespace MusicEngine.Services.Library;
 
@@ -18,26 +17,18 @@ public class EnergyScale
     private const double BrightnessFloorHz = 500;
     private const double BrightnessCeilingHz = 4000;
 
-    private readonly Dictionary<string, double> _songEnergy = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+    private readonly double[] _allSeconds; // every second of every song, calmest first
 
-    public EnergyScale(MusicLibrary library)
+    public EnergyScale(IEnumerable<Energy> songs)
     {
-        Dictionary<string, double[]> curves = new Dictionary<string, double[]>();
-        foreach (LibrarySong song in library.Songs)
-        {
-            curves[song.FilePath] = EnergyPerSecond(song.Analysis.Energy);
-        }
-
-        double[] allSeconds = curves.Values.SelectMany(curve => curve).Order().ToArray();
-        foreach ((string filePath, double[] curve) in curves)
-        {
-            _songEnergy[filePath] = curve.Length == 0 ? 0 : ShareCalmerThan(allSeconds, Median(curve));
-        }
+        _allSeconds = songs.SelectMany(EnergyPerSecond).Order().ToArray();
     }
 
-    public double EnergyOf(LibrarySong song)
+    /// <summary>The share of the library that is calmer than the song's typical second.</summary>
+    public double EnergyOf(Energy song)
     {
-        return _songEnergy.GetValueOrDefault(song.FilePath);
+        double[] seconds = EnergyPerSecond(song);
+        return seconds.Length == 0 ? 0 : ShareCalmerThan(Median(seconds));
     }
 
     private static double[] EnergyPerSecond(Energy energy)
@@ -65,21 +56,20 @@ public class EnergyScale
         return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
-    /// <summary>The share of the sorted values below this value.</summary>
-    private static double ShareCalmerThan(double[] sorted, double value)
+    private double ShareCalmerThan(double value)
     {
-        int index = Array.BinarySearch(sorted, value);
+        int index = Array.BinarySearch(_allSeconds, value);
         if (index < 0)
         {
             index = ~index;
         }
 
         // Step back over equal values, so only strictly calmer seconds count.
-        while (index > 0 && sorted[index - 1] >= value)
+        while (index > 0 && _allSeconds[index - 1] >= value)
         {
             index--;
         }
 
-        return (double)index / sorted.Length;
+        return (double)index / _allSeconds.Length;
     }
 }

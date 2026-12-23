@@ -42,7 +42,7 @@ public class ProfileSongPickerTests
     {
         IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.6, 0.75, 0.9)).Rank(TenSongs(), new MusicTarget("test"));
 
-        Assert.Equal([0.6, 0.7, 0.8, 0.9], ranked.Select(choice => Math.Round(choice.Energy, 2)).Order());
+        Assert.Equal([0.6, 0.7, 0.8, 0.9], ranked.Select(choice => Math.Round(choice.Song.Energy, 2)).Order());
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class ProfileSongPickerTests
     {
         IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.95, 0.975, 1.0), minimumCandidates: 2).Rank(TenSongs(), new MusicTarget("test"));
 
-        Assert.Equal([0.8, 0.9], ranked.Select(choice => Math.Round(choice.Energy, 2)).Order());
+        Assert.Equal([0.8, 0.9], ranked.Select(choice => Math.Round(choice.Song.Energy, 2)).Order());
     }
 
     [Fact]

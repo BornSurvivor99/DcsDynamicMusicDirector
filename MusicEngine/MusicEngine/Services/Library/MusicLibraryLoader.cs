@@ -22,13 +22,13 @@ public class MusicLibraryLoader : IMusicLibraryLoader
 
     public MusicLibrary Load(string musicFolder)
     {
-        Dictionary<string, LibrarySong> songs = new Dictionary<string, LibrarySong>(StringComparer.OrdinalIgnoreCase);
+        List<LibrarySong> songs = new List<LibrarySong>();
 
         string resultsFolder = Path.Combine(musicFolder, ResultsFolder);
         if (!Directory.Exists(resultsFolder))
         {
             _logger.LogWarning("No analysis results in {Folder}: analyse it first", musicFolder);
-            return new MusicLibrary(songs);
+            return ToLibrary(songs);
         }
 
         int skipped = 0;
@@ -41,11 +41,25 @@ public class MusicLibraryLoader : IMusicLibraryLoader
                 continue;
             }
 
-            songs[song.FilePath] = song;
+            songs.Add(song);
         }
 
         _logger.LogInformation("Loaded {Count} songs from {Folder} ({Skipped} skipped)", songs.Count, musicFolder, skipped);
-        return new MusicLibrary(songs);
+        return ToLibrary(songs);
+    }
+
+    /// <summary>Fills in each song's energy, which depends on every other song in the library.</summary>
+    private static MusicLibrary ToLibrary(IReadOnlyList<LibrarySong> songs)
+    {
+        EnergyScale energyScale = new EnergyScale(songs.Select(song => song.Analysis.Energy));
+
+        Dictionary<string, LibrarySong> library = new Dictionary<string, LibrarySong>(StringComparer.OrdinalIgnoreCase);
+        foreach (LibrarySong song in songs)
+        {
+            library[song.FilePath] = song with { Energy = energyScale.EnergyOf(song.Analysis.Energy) };
+        }
+
+        return new MusicLibrary(library);
     }
 
     private LibrarySong? Read(string file, string musicFolder)
@@ -63,14 +77,15 @@ public class MusicLibraryLoader : IMusicLibraryLoader
             return null;
         }
 
-        float[][]? windows = DecodeWindows(result.Clap);
-        if (windows == null)
+        try
         {
-            _logger.LogWarning("Skipped {Song}: its CLAP numbers don't match their count", result.Song);
+            return new LibrarySong(filePath, result, DecodeWindows(result.Clap), Energy: 0); // filled in by ToLibrary
+        }
+        catch (FormatException e)
+        {
+            _logger.LogWarning("Skipped {Song}: {Reason}", result.Song, e.Message);
             return null;
         }
-
-        return new LibrarySong(filePath, result, windows);
     }
 
     private AnalysisResult? ReadResult(string file)
@@ -108,24 +123,14 @@ public class MusicLibraryLoader : IMusicLibraryLoader
         return 0;
     }
 
-    /// <summary>The base64 numbers as one array per window, or null if the count is wrong.</summary>
-    private static float[][]? DecodeWindows(ClapEmbeddings clap)
+    /// <summary>The base64 numbers as one array per window. Throws FormatException if they aren't valid.</summary>
+    private static float[][] DecodeWindows(ClapEmbeddings clap)
     {
-        byte[] bytes;
-        try
-        {
-            bytes = Convert.FromBase64String(clap.Vectors);
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
-
         // Stored little-endian, as Windows PCs are.
-        ReadOnlySpan<float> numbers = MemoryMarshal.Cast<byte, float>(bytes);
+        ReadOnlySpan<float> numbers = MemoryMarshal.Cast<byte, float>(Convert.FromBase64String(clap.Vectors));
         if (numbers.Length != clap.Windows * clap.Dimensions)
         {
-            return null;
+            throw new FormatException($"it has {numbers.Length} CLAP numbers, not {clap.Windows * clap.Dimensions}");
         }
 
         float[][] windows = new float[clap.Windows][];

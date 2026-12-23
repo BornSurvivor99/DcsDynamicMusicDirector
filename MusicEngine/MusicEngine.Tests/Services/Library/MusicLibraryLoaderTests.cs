@@ -68,6 +68,17 @@ public sealed class MusicLibraryLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Each_song_gets_its_energy_within_the_library()
+    {
+        string calm = AddSong("calm.mp3", result => result["energy"]!["loudness"] = new JsonArray(-35, -35, -35));
+        string intense = AddSong("intense.mp3", result => result["energy"]!["loudness"] = new JsonArray(-6, -6, -6));
+
+        MusicLibrary library = _loader.Load(_music);
+
+        Assert.True(library.Find(intense)!.Energy > library.Find(calm)!.Energy);
+    }
+
+    [Fact]
     public void Results_from_another_version_are_skipped()
     {
         AddSong("Rock/old.mp3", result => result["version"] = 1);

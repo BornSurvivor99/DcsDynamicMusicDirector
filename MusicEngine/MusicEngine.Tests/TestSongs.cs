@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MusicEngine.Models.Analysis;
 using MusicEngine.Models.Library;
+using MusicEngine.Services.Library;
 
 namespace MusicEngine.Tests;
 
@@ -24,7 +25,7 @@ public static class TestSongs
         AnalysisResult analysis = Example with { Song = name, Energy = energy, Clap = Example.Clap with { Model = model } };
         float[][] windows = sound == null ? [] : [sound];
 
-        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, windows);
+        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, windows, Energy: 0);
     }
 
     public static MusicLibrary EmptyLibrary()
@@ -37,12 +38,14 @@ public static class TestSongs
         return Library(names.Select(name => Song(name)).ToArray());
     }
 
+    /// <summary>A library of the songs, with their energies filled in.</summary>
     public static MusicLibrary Library(params LibrarySong[] songs)
     {
+        EnergyScale energyScale = new EnergyScale(songs.Select(song => song.Analysis.Energy));
         Dictionary<string, LibrarySong> byPath = new Dictionary<string, LibrarySong>(StringComparer.OrdinalIgnoreCase);
         foreach (LibrarySong song in songs)
         {
-            byPath[song.FilePath] = song;
+            byPath[song.FilePath] = song with { Energy = energyScale.EnergyOf(song.Analysis.Energy) };
         }
 
         return new MusicLibrary(byPath);

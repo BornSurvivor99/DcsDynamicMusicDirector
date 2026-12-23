@@ -40,7 +40,7 @@ public class AverageSoundMatcherTests
 
         Assert.Equal(["north.mp3", "north-east.mp3", "east.mp3"],
             matches.OrderByDescending(m => m.Similarity).Select(m => m.Song.Analysis.Song));
-        Assert.Equal(1, matches.Single(m => m.Song == north).Similarity, precision: 4);
+        Assert.Equal(1, matches.Single(m => m.Song.Analysis.Song == "north.mp3").Similarity, precision: 4);
     }
 
     [Fact]

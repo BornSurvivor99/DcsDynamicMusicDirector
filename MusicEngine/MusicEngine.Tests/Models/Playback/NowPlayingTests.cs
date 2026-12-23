@@ -10,7 +10,8 @@ public class NowPlayingTests
     private static readonly LibrarySong Song = new LibrarySong(
         "C:/Music/example.mp3",
         JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!,
-        []);
+        Windows: [],
+        Energy: 0.5);
 
     [Fact]
     public void Remaining_is_the_length_minus_the_position()

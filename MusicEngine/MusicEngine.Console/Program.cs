@@ -66,7 +66,7 @@ while (Console.ReadLine() is { } line)
             Console.WriteLine($"Choosing from {shortlist.Count} songs, best first:");
             foreach (SongChoice choice in shortlist.Take(5))
             {
-                Console.WriteLine($"  score {choice.Score,5:0.00}  sound {choice.Similarity,5:0.00}  energy {choice.Energy:0.00}  {choice.Song.Analysis.Song}");
+                Console.WriteLine($"  score {choice.Score,5:0.00}  sound {choice.Similarity,5:0.00}  energy {choice.Song.Energy:0.00}  {choice.Song.Analysis.Song}");
             }
 
             LibrarySong? picked = profilePicker.Pick(library, target);
