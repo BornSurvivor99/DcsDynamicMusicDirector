@@ -15,22 +15,17 @@ public class AverageSoundMatcherTests
 
     private static Profile ProfileOf(params ProfileExample[] examples)
     {
-        return new Profile("test", "Test music.", TestSongs.Model, new EnergyRange(0, null, 1), examples);
+        return new Profile("test", "Test music.", TestSongs.Model, new EnergyRange(0, 0.5, 1), examples);
     }
 
     private static ProfileExample Vector(float[] vector, double weight = 1)
     {
-        return new ProfileExample(weight, vector, null, null, null);
+        return new ProfileExample(weight, vector);
     }
 
-    private static ProfileExample SongExample(string song, double weight = 1, double? from = null, double? to = null)
+    private double SimilarityOf(Profile profile, LibrarySong song)
     {
-        return new ProfileExample(weight, null, song, from, to);
-    }
-
-    private double SimilarityOf(Profile profile, LibrarySong song, MusicLibrary library)
-    {
-        return _matcher.Match(profile, [song], library).Single().Similarity;
+        return _matcher.Match(profile, [song]).Single().Similarity;
     }
 
     [Fact]
@@ -41,7 +36,7 @@ public class AverageSoundMatcherTests
         LibrarySong east = TestSongs.Song("east.mp3", sound: East);
         MusicLibrary library = TestSongs.Library(north, northEast, east);
 
-        IReadOnlyList<SoundMatch> matches = _matcher.Match(ProfileOf(Vector(North)), library.Songs, library);
+        IReadOnlyList<SoundMatch> matches = _matcher.Match(ProfileOf(Vector(North)), library.Songs);
 
         Assert.Equal(["north.mp3", "north-east.mp3", "east.mp3"],
             matches.OrderByDescending(m => m.Similarity).Select(m => m.Song.Analysis.Song));
@@ -52,31 +47,10 @@ public class AverageSoundMatcherTests
     public void A_negative_example_pushes_songs_like_it_away()
     {
         LibrarySong east = TestSongs.Song("east.mp3", sound: East);
-        MusicLibrary library = TestSongs.Library(east);
 
-        double similarity = SimilarityOf(ProfileOf(Vector(North), Vector(East, weight: -1)), east, library);
+        double similarity = SimilarityOf(ProfileOf(Vector(North), Vector(East, weight: -1)), east);
 
         Assert.True(similarity < 0);
-    }
-
-    [Fact]
-    public void A_song_example_uses_that_songs_sound_from_the_library()
-    {
-        LibrarySong anchor = TestSongs.Song("Rock/anchor.mp3", sound: East);
-        LibrarySong alike = TestSongs.Song("alike.mp3", sound: East);
-        MusicLibrary library = TestSongs.Library(anchor, alike);
-
-        Assert.Equal(1, SimilarityOf(ProfileOf(SongExample("rock/ANCHOR.mp3")), alike, library), precision: 4);
-    }
-
-    [Fact]
-    public void A_song_example_can_name_part_of_the_song()
-    {
-        LibrarySong anchor = TestSongs.Song("anchor.mp3", windows: [North, East]); // 0-10 s north, 10-20 s east
-        LibrarySong east = TestSongs.Song("east.mp3", sound: East);
-        MusicLibrary library = TestSongs.Library(anchor, east);
-
-        Assert.Equal(1, SimilarityOf(ProfileOf(SongExample("anchor.mp3", from: 12, to: 18)), east, library), precision: 4);
     }
 
     [Fact]
@@ -85,24 +59,22 @@ public class AverageSoundMatcherTests
         LibrarySong other = TestSongs.Song("other.mp3", sound: North, model: "another-model");
         MusicLibrary library = TestSongs.Library(other);
 
-        Assert.Empty(_matcher.Match(ProfileOf(Vector(North)), library.Songs, library));
+        Assert.Empty(_matcher.Match(ProfileOf(Vector(North)), library.Songs));
     }
 
     [Fact]
     public void Examples_that_cancel_out_score_every_song_0()
     {
         LibrarySong song = TestSongs.Song("song.mp3", sound: North);
-        MusicLibrary library = TestSongs.Library(song);
 
-        Assert.Equal(0, SimilarityOf(ProfileOf(Vector(North, weight: 0.5), Vector(North, weight: -0.5)), song, library));
+        Assert.Equal(0, SimilarityOf(ProfileOf(Vector(North, weight: 0.5), Vector(North, weight: -0.5)), song));
     }
 
     [Fact]
-    public void A_profile_with_no_usable_examples_scores_every_song_0()
+    public void A_profile_with_no_examples_scores_every_song_0()
     {
         LibrarySong song = TestSongs.Song("song.mp3", sound: North);
-        MusicLibrary library = TestSongs.Library(song);
 
-        Assert.Equal(0, SimilarityOf(ProfileOf(SongExample("missing.mp3")), song, library));
+        Assert.Equal(0, SimilarityOf(ProfileOf(), song));
     }
 }

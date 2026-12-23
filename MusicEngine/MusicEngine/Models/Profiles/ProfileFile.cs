@@ -9,12 +9,8 @@ public sealed record ProfileFile(
     ProfileFileEnergy Energy,
     IReadOnlyList<ProfileFileExample> Examples);
 
-public sealed record ProfileFileEnergy(double Min, double Max, double? Ideal = null);
+public sealed record ProfileFileEnergy(double Min, double Ideal, double Max);
 
-/// <summary>Either Vector (base64 of little-endian floats) or Song is set.</summary>
 public sealed record ProfileFileExample(
     double Weight,
-    string? Vector = null,
-    string? Song = null,
-    double? From = null,
-    double? To = null);
+    string Vector); // base64 of little-endian floats

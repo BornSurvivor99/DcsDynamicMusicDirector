@@ -12,12 +12,8 @@ public static class TestSongs
     private static readonly AnalysisResult Example =
         JsonSerializer.Deserialize<AnalysisResult>(File.ReadAllText("TestData/example-result.json"), AnalysisJson.Options)!;
 
-    /// <summary>
-    /// A three-second song at a steady loudness, sounding like the given vector (one window),
-    /// or with the given windows (10 s each).
-    /// </summary>
-    public static LibrarySong Song(string name, double loudness = -20, float[]? sound = null, string model = Model,
-        float[][]? windows = null)
+    /// <summary>A three-second song at a steady loudness, sounding like the given vector (one window).</summary>
+    public static LibrarySong Song(string name, double loudness = -20, float[]? sound = null, string model = Model)
     {
         Energy energy = Example.Energy with
         {
@@ -26,9 +22,9 @@ public static class TestSongs
             Brightness = [1500, 1500, 1500],
         };
         AnalysisResult analysis = Example with { Song = name, Energy = energy, Clap = Example.Clap with { Model = model } };
-        float[][] songWindows = windows ?? (sound == null ? [] : [sound]);
+        float[][] windows = sound == null ? [] : [sound];
 
-        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, songWindows);
+        return new LibrarySong(Path.GetFullPath(Path.Combine("Music", name)), analysis, windows);
     }
 
     public static MusicLibrary EmptyLibrary()

@@ -29,7 +29,7 @@ A profile describes what a kind of music sounds like, as examples:
 
 - **Rated clips**: people rated short clips for each situation; the profile keeps their
   embeddings (numbers).
-- **Songs or sections of songs** from the user's library ("these feel like threat"), with optional start and end times.
+- **Later, songs or sections of songs** from the user's library ("these feel like threat"), with optional start and end times.
 - **Weights**: how much each example counts; a negative weight means "not like this".
 - An **energy range** (min, ideal, max) on the library's 0-1 scale, learned from how people placed the clips.
 - The **model** the embeddings came from: embeddings from different models can't be compared.

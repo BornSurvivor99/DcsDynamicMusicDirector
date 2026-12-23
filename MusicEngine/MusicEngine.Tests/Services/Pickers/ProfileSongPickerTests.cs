@@ -21,10 +21,10 @@ public class ProfileSongPickerTests
             .ToArray());
     }
 
-    private static ProfileLibrary Profiles(double min, double? ideal, double max)
+    private static ProfileLibrary Profiles(double min, double ideal, double max)
     {
         Profile profile = new Profile("test", "Test music.", TestSongs.Model, new EnergyRange(min, ideal, max),
-            [new ProfileExample(1, North, null, null, null)]);
+            [new ProfileExample(1, North)]);
         return new ProfileLibrary(new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase) { ["test"] = profile });
     }
 
@@ -40,7 +40,7 @@ public class ProfileSongPickerTests
     [Fact]
     public void Only_songs_in_the_profiles_energy_range_are_candidates()
     {
-        IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.6, null, 0.9)).Rank(TenSongs(), new MusicTarget("test"));
+        IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.6, 0.75, 0.9)).Rank(TenSongs(), new MusicTarget("test"));
 
         Assert.Equal([0.6, 0.7, 0.8, 0.9], ranked.Select(choice => Math.Round(choice.Energy, 2)).Order());
     }
@@ -48,7 +48,7 @@ public class ProfileSongPickerTests
     [Fact]
     public void The_range_widens_when_too_few_songs_fit()
     {
-        IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.95, null, 1.0), minimumCandidates: 2).Rank(TenSongs(), new MusicTarget("test"));
+        IReadOnlyList<SongChoice> ranked = Picker(Profiles(0.95, 0.975, 1.0), minimumCandidates: 2).Rank(TenSongs(), new MusicTarget("test"));
 
         Assert.Equal([0.8, 0.9], ranked.Select(choice => Math.Round(choice.Energy, 2)).Order());
     }
@@ -56,7 +56,7 @@ public class ProfileSongPickerTests
     [Fact]
     public void Intensity_moves_the_pick_through_the_range()
     {
-        ProfileSongPicker picker = Picker(Profiles(0, null, 0.9));
+        ProfileSongPicker picker = Picker(Profiles(0, 0.45, 0.9));
 
         LibrarySong? calm = picker.Pick(TenSongs(), new MusicTarget("test", intensity: 0));
         LibrarySong? intense = picker.Pick(TenSongs(), new MusicTarget("test", intensity: 1));
@@ -79,7 +79,7 @@ public class ProfileSongPickerTests
         LibrarySong alike = TestSongs.Song("alike.mp3", sound: North);
         LibrarySong different = TestSongs.Song("different.mp3", sound: East);
 
-        LibrarySong? picked = Picker(Profiles(0, null, 1)).Pick(TestSongs.Library(different, alike), new MusicTarget("test"));
+        LibrarySong? picked = Picker(Profiles(0, 0.5, 1)).Pick(TestSongs.Library(different, alike), new MusicTarget("test"));
 
         Assert.Equal("alike.mp3", picked?.Analysis.Song);
     }
@@ -87,7 +87,7 @@ public class ProfileSongPickerTests
     [Fact]
     public void The_pick_varies_among_songs_scoring_close_to_the_best()
     {
-        ProfileSongPicker picker = Picker(Profiles(0, null, 0.9), scoreMargin: 0.25);
+        ProfileSongPicker picker = Picker(Profiles(0, 0.45, 0.9), scoreMargin: 0.25);
         MusicLibrary library = TenSongs();
 
         HashSet<string> picked = new HashSet<string>();
@@ -106,7 +106,7 @@ public class ProfileSongPickerTests
             .Select(i => TestSongs.Song($"song{i}.mp3", sound: North))
             .ToArray());
 
-        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, null, 1), scoreMargin: 0.1).Shortlist(library, new MusicTarget("test"));
+        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, 0.5, 1), scoreMargin: 0.1).Shortlist(library, new MusicTarget("test"));
 
         Assert.Equal(200, shortlist.Count);
     }
@@ -117,7 +117,7 @@ public class ProfileSongPickerTests
         LibrarySong alike = TestSongs.Song("alike.mp3", sound: North);
         LibrarySong different = TestSongs.Song("different.mp3", sound: East);
 
-        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, null, 1), scoreMargin: 0.1)
+        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, 0.5, 1), scoreMargin: 0.1)
             .Shortlist(TestSongs.Library(alike, different), new MusicTarget("test"));
 
         Assert.Equal(["alike.mp3"], shortlist.Select(choice => choice.Song.Analysis.Song));
@@ -126,7 +126,7 @@ public class ProfileSongPickerTests
     [Fact]
     public void The_minimum_is_made_up_with_the_next_best_songs()
     {
-        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, null, 0.9), minimumChoices: 3)
+        IReadOnlyList<SongChoice> shortlist = Picker(Profiles(0, 0.45, 0.9), minimumChoices: 3)
             .Shortlist(TenSongs(), new MusicTarget("test", intensity: 1));
 
         Assert.Equal(["song9.mp3", "song8.mp3", "song7.mp3"], shortlist.Select(choice => choice.Song.Analysis.Song));
@@ -135,18 +135,18 @@ public class ProfileSongPickerTests
     [Fact]
     public void An_unknown_profile_picks_any_song()
     {
-        Assert.NotNull(Picker(Profiles(0, null, 1)).Pick(TenSongs(), new MusicTarget("no-such-profile")));
+        Assert.NotNull(Picker(Profiles(0, 0.5, 1)).Pick(TenSongs(), new MusicTarget("no-such-profile")));
     }
 
     [Fact]
     public void No_profile_picks_any_song()
     {
-        Assert.NotNull(Picker(Profiles(0, null, 1)).Pick(TenSongs(), MusicTarget.Any));
+        Assert.NotNull(Picker(Profiles(0, 0.5, 1)).Pick(TenSongs(), MusicTarget.Any));
     }
 
     [Fact]
     public void An_empty_library_gives_no_song()
     {
-        Assert.Null(Picker(Profiles(0, null, 1)).Pick(TestSongs.EmptyLibrary(), new MusicTarget("test")));
+        Assert.Null(Picker(Profiles(0, 0.5, 1)).Pick(TestSongs.EmptyLibrary(), new MusicTarget("test")));
     }
 }

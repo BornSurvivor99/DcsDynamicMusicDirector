@@ -18,7 +18,7 @@ public sealed class ProfileLoaderTests : IDisposable
         Directory.Delete(_profiles, recursive: true);
     }
 
-    /// <summary>Saves a valid profile with one vector and one song example, changed as the test needs.</summary>
+    /// <summary>Saves a valid profile with two examples, changed as the test needs.</summary>
     private void AddProfile(string name, Action<JsonObject>? change = null)
     {
         JsonObject profile = new JsonObject
@@ -31,7 +31,7 @@ public sealed class ProfileLoaderTests : IDisposable
             ["examples"] = new JsonArray
             {
                 new JsonObject { ["weight"] = 0.8, ["vector"] = TwoNumbers },
-                new JsonObject { ["weight"] = -0.5, ["song"] = "Rock/loud.mp3", ["from"] = 10.0, ["to"] = 30.0 },
+                new JsonObject { ["weight"] = -0.5, ["vector"] = TwoNumbers },
             },
         };
         change?.Invoke(profile);
@@ -73,17 +73,8 @@ public sealed class ProfileLoaderTests : IDisposable
         Assert.Equal("test-model", profile.Model);
         Assert.Equal(new EnergyRange(0.2, 0.3, 0.6), profile.Energy);
 
-        ProfileExample clip = profile.Examples[0];
-        Assert.Equal(0.8, clip.Weight);
-        Assert.Equal([1f, 0f], clip.Vector!);
-        Assert.Null(clip.Song);
-
-        ProfileExample song = profile.Examples[1];
-        Assert.Equal(-0.5, song.Weight);
-        Assert.Null(song.Vector);
-        Assert.Equal("Rock/loud.mp3", song.Song);
-        Assert.Equal(10.0, song.From);
-        Assert.Equal(30.0, song.To);
+        Assert.Equal([0.8, -0.5], profile.Examples.Select(example => example.Weight));
+        Assert.Equal([1f, 0f], profile.Examples[0].Vector);
     }
 
     [Fact]
@@ -119,9 +110,9 @@ public sealed class ProfileLoaderTests : IDisposable
     }
 
     [Fact]
-    public void An_example_with_both_a_vector_and_a_song_is_skipped()
+    public void A_profile_whose_example_has_no_vector_is_skipped()
     {
-        AddProfile("bad", profile => profile["examples"]![0]!["song"] = "Rock/loud.mp3");
+        AddProfile("bad", profile => profile["examples"]![0]!.AsObject().Remove("vector"));
 
         Assert.Equal(0, _loader.Load(_profiles).Count);
     }

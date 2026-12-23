@@ -18,7 +18,7 @@ public class EnergyRangeTests
     [InlineData(0.8, 0.2)]
     public void A_range_outside_0_to_1_or_back_to_front_is_rejected(double min, double max)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new EnergyRange(min, null, max));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new EnergyRange(min, min, max));
     }
 
     [Fact]

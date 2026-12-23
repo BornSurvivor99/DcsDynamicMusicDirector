@@ -80,7 +80,7 @@ public class ProfileSongPicker : ISongPicker
         List<LibrarySong> candidates = Candidates(library, energyScale, profile.Energy);
 
         List<SongChoice> choices = new List<SongChoice>();
-        foreach (SoundMatch match in _matcher.Match(profile, candidates, library))
+        foreach (SoundMatch match in _matcher.Match(profile, candidates))
         {
             double energy = energyScale.EnergyOf(match.Song);
             double score = match.Similarity - _settings.EnergyWeight * Math.Abs(energy - aim);
@@ -113,7 +113,7 @@ public class ProfileSongPicker : ISongPicker
             return range.Min + intensity.Value * (range.Max - range.Min);
         }
 
-        return range.Ideal ?? (range.Min + range.Max) / 2;
+        return range.Ideal;
     }
 
     private List<LibrarySong> Candidates(MusicLibrary library, EnergyScale energyScale, EnergyRange range)

@@ -5,11 +5,11 @@ public sealed record EnergyRange
 {
     public double Min { get; }
 
-    public double? Ideal { get; } // null for no preference within the range
+    public double Ideal { get; } // where in the range it usually sits
 
     public double Max { get; }
 
-    public EnergyRange(double min, double? ideal, double max)
+    public EnergyRange(double min, double ideal, double max)
     {
         if (min < 0 || max > 1 || min > max)
         {

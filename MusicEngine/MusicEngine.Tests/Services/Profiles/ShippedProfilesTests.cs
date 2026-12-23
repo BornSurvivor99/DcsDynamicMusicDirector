@@ -26,7 +26,7 @@ public class ShippedProfilesTests
         {
             Assert.Equal("laion/clap-htsat-fused", profile.Model);
             Assert.NotEmpty(profile.Examples);
-            Assert.All(profile.Examples, example => Assert.Equal(512, example.Vector!.Length));
+            Assert.All(profile.Examples, example => Assert.Equal(512, example.Vector.Length));
         }
     }
 }

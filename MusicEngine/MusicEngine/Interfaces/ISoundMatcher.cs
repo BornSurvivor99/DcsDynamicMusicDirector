@@ -8,5 +8,5 @@ namespace MusicEngine.Interfaces;
 public interface ISoundMatcher
 {
     /// <summary>How alike each song sounds to the profile. Songs analysed with another model are left out.</summary>
-    IReadOnlyList<SoundMatch> Match(Profile profile, IEnumerable<LibrarySong> songs, MusicLibrary library);
+    IReadOnlyList<SoundMatch> Match(Profile profile, IEnumerable<LibrarySong> songs);
 }

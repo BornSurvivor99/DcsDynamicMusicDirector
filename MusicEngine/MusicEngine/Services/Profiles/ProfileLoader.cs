@@ -118,22 +118,13 @@ public class ProfileLoader : IProfileLoader
             throw new FormatException($"example weight {example.Weight} must be within -1 to 1");
         }
 
-        if ((example.Vector == null) == (example.Song == null))
+        // Stored little-endian, as Windows PCs are.
+        float[] vector = MemoryMarshal.Cast<byte, float>(Convert.FromBase64String(example.Vector)).ToArray();
+        if (vector.Length != dimensions)
         {
-            throw new FormatException("each example needs either a vector or a song");
+            throw new FormatException($"an example vector has {vector.Length} numbers, not {dimensions}");
         }
 
-        float[]? vector = null;
-        if (example.Vector != null)
-        {
-            // Stored little-endian, as Windows PCs are.
-            vector = MemoryMarshal.Cast<byte, float>(Convert.FromBase64String(example.Vector)).ToArray();
-            if (vector.Length != dimensions)
-            {
-                throw new FormatException($"an example vector has {vector.Length} numbers, not {dimensions}");
-            }
-        }
-
-        return new ProfileExample(example.Weight, vector, example.Song, example.From, example.To);
+        return new ProfileExample(example.Weight, vector);
     }
 }

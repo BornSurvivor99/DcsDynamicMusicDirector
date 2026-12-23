@@ -8,10 +8,7 @@ public sealed record Profile(
     EnergyRange Energy,
     IReadOnlyList<ProfileExample> Examples);
 
-/// <summary>One example of the profile's sound: a vector, or a song in the library (or part of it).</summary>
+/// <summary>One example of the profile's sound.</summary>
 public sealed record ProfileExample(
     double Weight, // -1 to 1; negative means "not like this"
-    float[]? Vector,
-    string? Song, // path relative to the music folder
-    double? From, // seconds
-    double? To);
+    float[] Vector);
