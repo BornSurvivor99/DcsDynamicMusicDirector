@@ -52,6 +52,7 @@ public class ProfileSongPicker : ISongPicker
             return ranked;
         }
 
+        // Measured from the best song, not a fixed score, so a library with no close matches still gets a pick.
         double lowestScore = ranked[0].Score - _settings.ScoreMargin;
         int closeEnough = ranked.Count(choice => choice.Score >= lowestScore);
         return ranked.Take(Math.Max(closeEnough, _settings.MinimumChoices)).ToList();
